@@ -25,9 +25,6 @@ archive7.job.id = 'RECON-20260724-005';
 const archive8 = generateReconDataset('wallet2cashout', 'Wallet2Cashout', 'Payout', '2026-07-24', 'Cycle 4 (09:00 - 12:00 Window)', 16800);
 archive8.job.id = 'RECON-20260724-009';
 
-const archive9 = generateReconDataset('rechargekrack', 'Recharge Krack', 'RECHARGE', '2026-07-23', 'All Cycles (Daily Consolidated)', 24500);
-archive9.job.id = 'RECON-20260723-011';
-
 const archive10 = generateReconDataset('bobproject_sub', 'BOB Project', 'BOB PROJECT', '2026-07-23', 'Cycle 1 (00:00 - 03:00 Window)', 15400);
 archive10.job.id = 'RECON-20260723-002';
 
@@ -40,6 +37,5 @@ export const INITIAL_JOB_ARCHIVES: ReconJob[] = [
   archive6.job,
   archive7.job,
   archive8.job,
-  archive9.job,
   archive10.job
 ];

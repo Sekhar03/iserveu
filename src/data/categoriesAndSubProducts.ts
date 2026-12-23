@@ -26,8 +26,8 @@ export const BUSINESS_VERTICALS: BusinessVertical[] = [
   {
     id: 'agency-banking',
     name: 'Agency Banking',
-    description: 'AEPS, MATM, DMT, Payout & Recharge Modules',
-    badge: '5 Categories',
+    description: 'AEPS, MATM, DMT & Payout Modules',
+    badge: '4 Categories',
     iconName: 'Building2'
   },
   {
@@ -45,7 +45,6 @@ export const CATEGORIES: Category[] = [
   { id: 'matm', name: 'MATM', iconName: 'CreditCard', verticalId: 'agency-banking', verticalName: 'Agency Banking' },
   { id: 'dmt', name: 'DMT', iconName: 'ArrowRightLeft', verticalId: 'agency-banking', verticalName: 'Agency Banking' },
   { id: 'cashout', name: 'Payout', iconName: 'Wallet', verticalId: 'agency-banking', verticalName: 'Agency Banking' },
-  { id: 'recharge', name: 'RECHARGE', iconName: 'Zap', verticalId: 'agency-banking', verticalName: 'Agency Banking' },
 
   // BBPS Section
   { id: 'bbps', name: 'BHARAT CONNECT', iconName: 'Receipt', verticalId: 'bbps', verticalName: 'Bharat Connect' },
@@ -172,35 +171,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'bbpscou_npci', name: 'NPCI File', type: 'counterparty', channel: 'Manual File Upload', defaultRecordCount: 14200 },
       { id: 'bbpscou_cbs', name: 'CBS File', type: 'counterparty', channel: 'Manual File Upload', defaultRecordCount: 14200 },
       { id: 'bbpscou_switch', name: 'Switch File', type: 'counterparty', channel: 'Manual File Upload', defaultRecordCount: 14200 }
-    ]
-  },
-
-  // 5. RECHARGE
-  {
-    id: 'rechargekrack',
-    categoryId: 'recharge',
-    name: 'Recharge Krack',
-    requiredFiles: [
-      { id: 'krack_op', name: 'Operator Recon Sheet', type: 'counterparty', channel: 'Operator Partner Portal / Manual Upload', defaultRecordCount: 24500 },
-      { id: 'krack_mw', name: 'Recharge Krack Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 24500 }
-    ]
-  },
-  {
-    id: 'rechargeeuro',
-    categoryId: 'recharge',
-    name: 'Recharge Euro',
-    requiredFiles: [
-      { id: 'euro_op', name: 'Operator Recon Sheet (Euronet)', type: 'counterparty', channel: 'Euronet SFTP Node / Manual Upload', defaultRecordCount: 18900 },
-      { id: 'euro_mw', name: 'Euronet Recharge Gateway Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 18900 }
-    ]
-  },
-  {
-    id: 'rechargecommission',
-    categoryId: 'recharge',
-    name: 'Recharge Commission Recon (Krac & Euronet)',
-    requiredFiles: [
-      { id: 'rechargecomm_op', name: 'Operator Recon Sheet (Margin Statement)', type: 'counterparty', channel: 'Partner Audit Node / Manual Upload', defaultRecordCount: 31200 },
-      { id: 'rechargecomm_mw', name: 'Telecom Commission Calculation Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 31200 }
     ]
   },
 

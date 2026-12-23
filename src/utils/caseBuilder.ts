@@ -127,21 +127,21 @@ export function getStatusForExceptionCode(code: string): ExceptionCaseStatus {
 export function getAllowedStatusesForCode(code: string): ExceptionCaseStatus[] {
   switch (code) {
     case 'URCS_RET':
-      return ['RET Pending', 'RET Raised', 'Closed'];
+      return ['RET Pending', 'RET Raised'];
     case 'URCS_TCC':
-      return ['TCC Pending', 'TCC Raised', 'Closed'];
+      return ['TCC Pending', 'TCC Raised'];
     case 'CREDIT_ADJ':
-      return ['Credit Adj Pending', 'Credit Adj Raised', 'Closed'];
+      return ['Credit Adj Pending', 'Credit Adj Raised'];
     case 'MW_SYNC':
-      return ['MW Update Pending', 'MW Updated', 'Closed'];
+      return ['MW Update Pending', 'MW Updated'];
     case 'WALLET_SYNC':
       return ['Wallet Pending', 'Wallet Updated'];
     case 'RECHECK_ONLY':
-      return ['Recheck Pending', 'Verified', 'Closed'];
+      return ['Recheck Pending', 'Verified'];
     case 'MATCHED':
       return ['Closed'];
     default:
-      return ['Manual Review', 'Action Completed', 'Closed'];
+      return ['Manual Review', 'Action Completed'];
   }
 }
 

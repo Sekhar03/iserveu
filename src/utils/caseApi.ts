@@ -6,6 +6,7 @@ import type {
   ServerExceptionCase,
 } from '../../server/caseService';
 import type { ActionStepType, ExceptionRuleConfig } from '../../shared/exceptionRules';
+import { browserFallbackStore } from './caseFallbackEngine';
 
 export interface OtpRequestResponse {
   ok: boolean;
@@ -29,33 +30,61 @@ function authHeaders(userSession: UserSession): Record<string, string> {
   };
 }
 
+let useLocalFallback = false;
+
+async function fetchJsonOrNull<T>(
+  url: string,
+  init?: RequestInit
+): Promise<{ ok: boolean; status: number; data: T } | null> {
+  if (useLocalFallback) return null;
+  try {
+    const res = await fetch(url, init);
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      // Static host (e.g. Vercel/Netlify) returned plain text / HTML instead of API JSON
+      useLocalFallback = true;
+      return null;
+    }
+    const data = (await res.json()) as T;
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    useLocalFallback = true;
+    return null;
+  }
+}
+
 export async function fetchRules(): Promise<ExceptionRuleConfig[]> {
-  const res = await fetch('/api/v1/rules');
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Failed to load exception rules');
-  return data.rules;
+  const result = await fetchJsonOrNull<{ rules: ExceptionRuleConfig[]; message?: string }>(
+    '/api/v1/rules'
+  );
+  if (!result) return browserFallbackStore.listRules();
+  if (!result.ok) throw new Error(result.data.message || 'Failed to load exception rules');
+  return result.data.rules;
 }
 
 export async function fetchCases(): Promise<ServerExceptionCase[]> {
-  const res = await fetch('/api/v1/cases');
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Failed to load cases');
-  return data.cases;
+  const result = await fetchJsonOrNull<{ cases: ServerExceptionCase[]; message?: string }>(
+    '/api/v1/cases'
+  );
+  if (!result) return browserFallbackStore.listCases();
+  if (!result.ok) throw new Error(result.data.message || 'Failed to load cases');
+  return result.data.cases;
 }
 
 export async function requestCaseOtp(
   caseId: string,
   userSession: UserSession
 ): Promise<OtpRequestResponse> {
-  const res = await fetch(`/api/v1/cases/${encodeURIComponent(caseId)}/otp`, {
-    method: 'POST',
-    headers: authHeaders(userSession),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || 'Failed to send OTP');
-  }
-  return data;
+  const result = await fetchJsonOrNull<OtpRequestResponse>(
+    `/api/v1/cases/${encodeURIComponent(caseId)}/otp`,
+    {
+      method: 'POST',
+      headers: authHeaders(userSession),
+    }
+  );
+  if (!result) return browserFallbackStore.requestOtp(caseId, userSession);
+  if (!result.ok) throw new Error(result.data.message || 'Failed to send OTP');
+  return result.data;
 }
 
 export async function executeCaseAction(
@@ -63,13 +92,16 @@ export async function executeCaseAction(
   payload: { challengeId: string; otpCode: string; comment: string },
   userSession: UserSession
 ): Promise<ExecuteActionResult> {
-  const res = await fetch(`/api/v1/cases/${encodeURIComponent(caseId)}/execute`, {
-    method: 'POST',
-    headers: authHeaders(userSession),
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  return data as ExecuteActionResult;
+  const result = await fetchJsonOrNull<ExecuteActionResult>(
+    `/api/v1/cases/${encodeURIComponent(caseId)}/execute`,
+    {
+      method: 'POST',
+      headers: authHeaders(userSession),
+      body: JSON.stringify(payload),
+    }
+  );
+  if (!result) return browserFallbackStore.execute(caseId, payload, userSession);
+  return result.data;
 }
 
 export async function reconcileCaseStep(
@@ -77,21 +109,23 @@ export async function reconcileCaseStep(
   step: ActionStepType,
   userSession: UserSession
 ): Promise<ReconcileStepResult> {
-  const res = await fetch(
+  const result = await fetchJsonOrNull<ReconcileStepResult>(
     `/api/v1/cases/${encodeURIComponent(caseId)}/steps/${encodeURIComponent(step)}/reconcile`,
     {
       method: 'POST',
       headers: authHeaders(userSession),
     }
   );
-  const data = await res.json();
-  return data as ReconcileStepResult;
+  if (!result) return browserFallbackStore.reconcile(caseId, step);
+  return result.data;
 }
 
 export async function fetchCaseAuditLogs(caseId?: string): Promise<ServerAuditLog[]> {
   const qs = caseId ? `?caseId=${encodeURIComponent(caseId)}` : '';
-  const res = await fetch(`/api/v1/audit-logs${qs}`);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Failed to load audit logs');
-  return data.logs;
+  const result = await fetchJsonOrNull<{ logs: ServerAuditLog[]; message?: string }>(
+    `/api/v1/audit-logs${qs}`
+  );
+  if (!result) return browserFallbackStore.listLogs(caseId);
+  if (!result.ok) throw new Error(result.data.message || 'Failed to load audit logs');
+  return result.data.logs;
 }

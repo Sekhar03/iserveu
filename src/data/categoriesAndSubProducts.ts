@@ -67,7 +67,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'npci_settlement', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 18450 },
       { id: 'mw_log', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 18450 },
-      { id: 'wallet_log', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 18450 },
       { id: 'switch_log', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 18450 }
     ]
   },
@@ -78,7 +77,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'nsdl_npci', name: 'NPCI Daily Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 15800 },
       { id: 'nsdl_mw', name: 'NSDL Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 },
-      { id: 'nsdl_wallet', name: 'NSDL Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 },
       { id: 'nsdl_switch', name: 'NSDL Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 }
     ]
   },
@@ -91,7 +89,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'matm4_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 8900 },
       { id: 'matm4_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8900 },
-      { id: 'matm4_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8900 },
       { id: 'matm4_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8900 }
     ]
   },
@@ -102,7 +99,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'matm3_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 7400 },
       { id: 'matm3_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 7400 },
-      { id: 'matm3_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 7400 },
       { id: 'matm3_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 7400 }
     ]
   },
@@ -113,7 +109,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'matmcomm_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 11200 },
       { id: 'matmcomm_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 11200 },
-      { id: 'matmcomm_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 11200 },
       { id: 'matmcomm_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 11200 }
     ]
   },
@@ -124,7 +119,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'nsdlmatm_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 9100 },
       { id: 'nsdlmatm_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9100 },
-      { id: 'nsdlmatm_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9100 },
       { id: 'nsdlmatm_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9100 }
     ]
   },
@@ -184,20 +178,17 @@ export const SUB_PRODUCTS: SubProduct[] = [
     sampleReports: [
       { name: 'NPCI Report', url: 'https://workdrive.zoho.in/file/1264721555c54c92d4a3bbda9a814b8d06d98' },
       { name: 'Switch Report', url: 'https://workdrive.zoho.in/file/126475cc920bc8fb346798145c22a52457840' },
-      { name: 'Middleware Report', url: 'https://workdrive.zoho.in/file/12647e1089a8e7563494c95bd60400ddf80c5' },
-      { name: 'Wallet Report', url: 'https://workdrive.zoho.in/file/126474525bdd174794bb4b6e67903e0547e4e' }
+      { name: 'Middleware Report', url: 'https://workdrive.zoho.in/file/12647e1089a8e7563494c95bd60400ddf80c5' }
     ],
     matchingCriteriaRules: [
       { system: 'NPCI File', matchingKey: 'Switch txn_id', amountField: 'Settlement amount/100', statusField: 'Response code', rrnField: 'RRN', payerVpaField: 'payer_vpa' },
       { system: 'Switch File', matchingKey: 'client ref_id', amountField: 'Amount', statusField: 'Status', rrnField: 'RRN', payerVpaField: 'payer_vpa' },
-      { system: 'Middleware File', matchingKey: 'id', amountField: 'Amount', statusField: 'Status' },
-      { system: 'Wallet File', matchingKey: 'txn_id', amountField: 'Amount', statusField: 'Status' }
+      { system: 'Middleware File', matchingKey: 'id', amountField: 'Amount', statusField: 'Status' }
     ],
     requiredFiles: [
       { id: 'nsdlpa_npci', name: 'NPCI Settlement File (with Aggregator Data)', type: 'counterparty', channel: 'Manual downloaded from NPCI URCS portal', defaultRecordCount: 38500 },
       { id: 'nsdlpa_mw', name: 'Middleware File', type: 'internal', channel: 'Auto-ingested into GCP Bucket (scheduled cycle-wise)', defaultRecordCount: 38500 },
-      { id: 'nsdlpa_switch', name: 'Switch File', type: 'internal', channel: 'From the SFTP / GCP Bucket', defaultRecordCount: 38500 },
-      { id: 'nsdlpa_wallet', name: 'Wallet File', type: 'internal', channel: 'Auto-ingested into GCP Bucket (scheduled cycle-wise)', defaultRecordCount: 38500 }
+      { id: 'nsdlpa_switch', name: 'Switch File', type: 'internal', channel: 'From the SFTP / GCP Bucket', defaultRecordCount: 38500 }
     ]
   },
   {
@@ -218,8 +209,7 @@ export const SUB_PRODUCTS: SubProduct[] = [
     name: 'NSDL DMT',
     requiredFiles: [
       { id: 'nsdldmt_cbs', name: 'Bank Report File', type: 'counterparty', channel: 'NSDL SFTP Node / Manual Upload', defaultRecordCount: 15400 },
-      { id: 'nsdldmt_mw', name: 'Middleware Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15400 },
-      { id: 'nsdldmt_wallet', name: 'Wallet Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15400 }
+      { id: 'nsdldmt_mw', name: 'Middleware Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15400 }
     ]
   },
 
@@ -266,7 +256,7 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'nsdlco_switch', name: 'NSDL Switch Journal', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 11800 }
     ]
   },
-  // 10. PREPAID CARD (2 Sub-Products: TA & TRANSCORP, 4 required files: 86 NPCI File, Switch File, Middleware File, Wallet File)
+  // 10. PREPAID CARD (2 Sub-Products: TA & TRANSCORP, 3 required files: 86 NPCI File, Switch File, Middleware File)
   {
     id: 'prepaidcard_ta',
     categoryId: 'prepaidcard',
@@ -275,8 +265,7 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'ta_npci', name: '86 NPCI File', type: 'counterparty', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 12500 },
       { id: 'ta_switch', name: 'Switch File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 12500 },
-      { id: 'ta_mw', name: 'Middleware File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 12500 },
-      { id: 'ta_wallet', name: 'Wallet File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 12500 }
+      { id: 'ta_mw', name: 'Middleware File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 12500 }
     ]
   },
   {
@@ -287,8 +276,7 @@ export const SUB_PRODUCTS: SubProduct[] = [
     requiredFiles: [
       { id: 'trans_npci', name: '86 NPCI File', type: 'counterparty', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 14200 },
       { id: 'trans_switch', name: 'Switch File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 14200 },
-      { id: 'trans_mw', name: 'Middleware File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 14200 },
-      { id: 'trans_wallet', name: 'Wallet File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 14200 }
+      { id: 'trans_mw', name: 'Middleware File', type: 'internal', channel: 'Auto-ingested from GCP Bucket', defaultRecordCount: 14200 }
     ]
   }
 ];

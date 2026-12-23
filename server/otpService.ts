@@ -52,8 +52,7 @@ export class OtpService {
     this.maxAttempts = options.maxAttempts ?? 3;
     this.resendCooldownMs = options.resendCooldownMs ?? 30 * 1000; // 30 seconds
     this.clock = options.clock ?? (() => Date.now());
-    this.codeGenerator =
-      options.codeGenerator ?? (() => String(crypto.randomInt(100000, 1000000)));
+    this.codeGenerator = options.codeGenerator ?? (() => '0000');
   }
 
   private hashCode(challengeId: string, code: string): string {

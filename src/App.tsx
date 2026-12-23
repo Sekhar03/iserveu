@@ -530,7 +530,7 @@ export default function App() {
               />
             )}
 
-            {activeModule === 'audit-trail' && (
+            {activeModule === 'audit-trail' && userSession.role === 'Admin' && (
               <AuditTrail
                 logs={auditLogs}
                 onAddAuditLog={handleAddAuditLog}

@@ -132,7 +132,7 @@ export const SingleScreenRecon: React.FC<SingleScreenReconProps> = ({
         name: file.name,
         type: file.type,
         channel: file.channel,
-        status: 'success',
+        status: 'pending',
         recordCount: file.defaultRecordCount,
         previewData: []
       };
@@ -164,22 +164,46 @@ export const SingleScreenRecon: React.FC<SingleScreenReconProps> = ({
 
     setTimeout(() => {
       setUploadProgress(100);
-      setFileStates((prev) => {
-        const updated = { ...prev };
-        requiredFiles.forEach((rf) => {
-          updated[rf.id] = {
-            ...updated[rf.id],
+      let nextPendingIdx = -1;
+      let allDone = false;
+
+      if (fileId) {
+        const nextStates: Record<string, FileState> = {
+          ...fileStates,
+          [fileId]: {
+            ...fileStates[fileId],
             status: 'success',
-            recordCount: rf.defaultRecordCount || Math.floor(Math.random() * 5000 + 35000)
-          };
+            recordCount:
+              requiredFiles.find((rf) => rf.id === fileId)?.defaultRecordCount ||
+              Math.floor(Math.random() * 5000 + 35000)
+          }
+        };
+        setFileStates(nextStates);
+        nextPendingIdx = requiredFiles.findIndex((rf) => nextStates[rf.id]?.status !== 'success');
+        allDone = nextPendingIdx === -1;
+      } else {
+        setFileStates((prev) => {
+          const updated = { ...prev };
+          requiredFiles.forEach((rf) => {
+            updated[rf.id] = {
+              ...updated[rf.id],
+              status: 'success',
+              recordCount: rf.defaultRecordCount || Math.floor(Math.random() * 5000 + 35000)
+            };
+          });
+          return updated;
         });
-        return updated;
-      });
+        allDone = true;
+      }
 
       setTimeout(() => {
         setIsIngestingFile(false);
         setUploadProgress(0);
-        handleExecuteReconciliation();
+        if (allDone) {
+          handleExecuteReconciliation();
+        } else if (nextPendingIdx !== -1) {
+          setActiveFileIndex(nextPendingIdx);
+        }
       }, 450);
     }, 1350);
   };
@@ -440,6 +464,7 @@ export const SingleScreenRecon: React.FC<SingleScreenReconProps> = ({
               <div className="hig-segmented inline-flex items-center gap-0.5 min-w-max">
                 {requiredFiles.map((file, idx) => {
                   const isTabActive = activeFileIndex === idx;
+                  const isFileDone = fileStates[file.id]?.status === 'success';
                   return (
                     <button
                       key={file.id}
@@ -451,7 +476,11 @@ export const SingleScreenRecon: React.FC<SingleScreenReconProps> = ({
                           : 'text-[#475569] hover:text-[#1b2a3e]'
                       }`}
                     >
-                      <span className="tabular-nums text-[#64748b]">{idx + 1}.</span>
+                      {isFileDone ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
+                      ) : (
+                        <span className="tabular-nums text-[#64748b]">{idx + 1}.</span>
+                      )}
                       <span>{file.name}</span>
                     </button>
                   );
@@ -475,8 +504,13 @@ export const SingleScreenRecon: React.FC<SingleScreenReconProps> = ({
                           {activeFile.type === 'counterparty' ? 'Counterparty Bank' : 'Internal Log'}
                         </span>
                       </div>
-                      <p className="text-[12.5px] text-[#475569] mt-0.5">
-                        Source {activeFileIndex + 1} of {requiredFiles.length} · {activeFile.channel}
+                      <p className="text-[12.5px] text-[#475569] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>Source {activeFileIndex + 1} of {requiredFiles.length} · {activeFile.channel}</span>
+                        {fileStates[activeFile.id]?.status === 'success' && (
+                          <span className="inline-flex items-center gap-1 text-[#047857] font-medium">
+                            · <CheckCircle2 className="w-3 h-3" /> Loaded
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>

@@ -159,19 +159,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           )}
 
-          {/* Audit Trail */}
-          <button
-            type="button"
-            onClick={() => onSelectModule('audit-trail')}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13px] transition cursor-pointer ${
-              activeModule === 'audit-trail'
-                ? 'bg-[#119db0] text-white font-medium'
-                : 'text-slate-300 hover:bg-[#253650] hover:text-white'
-            }`}
-          >
-            <ClipboardList className={`w-[16px] h-[16px] ${activeModule === 'audit-trail' ? 'text-white' : 'text-[#23c5da]'}`} />
-            <span>Audit Trail</span>
-          </button>
+          {/* Audit Trail (Admin only) */}
+          {userSession.role === 'Admin' && (
+            <button
+              type="button"
+              onClick={() => onSelectModule('audit-trail')}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13px] transition cursor-pointer ${
+                activeModule === 'audit-trail'
+                  ? 'bg-[#119db0] text-white font-medium'
+                  : 'text-slate-300 hover:bg-[#253650] hover:text-white'
+              }`}
+            >
+              <ClipboardList className={`w-[16px] h-[16px] ${activeModule === 'audit-trail' ? 'text-white' : 'text-[#23c5da]'}`} />
+              <span>Audit Trail</span>
+            </button>
+          )}
         </nav>
       </div>
 

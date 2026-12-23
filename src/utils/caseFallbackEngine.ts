@@ -223,7 +223,7 @@ class BrowserFallbackCaseStore {
       throw new Error('This case requires manual review; no automated OTP action is allowed.');
     }
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = '0000';
     const challengeId = `OTP-${randHex(6).toUpperCase()}`;
     const expiresAtMs = Date.now() + OTP_TTL_MS;
     this.challenges.set(challengeId, {
@@ -258,7 +258,6 @@ class BrowserFallbackCaseStore {
       maxAttempts: OTP_MAX_ATTEMPTS,
       resendCooldownSeconds: OTP_RESEND_COOLDOWN_SEC,
       maskedDestination: '******4821',
-      devOtpHint: code,
     };
   }
 

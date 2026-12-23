@@ -872,28 +872,19 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                   </button>
                 </div>
 
-                {otpChallenge.devOtpHint && (
-                  <div className="px-3 py-1.5 rounded-[8px] bg-[#e6f7f8] text-[11.5px] flex items-center justify-between">
-                    <span className="text-[#0e8696] font-medium">Dev OTP (non-production only)</span>
-                    <span className="font-mono font-semibold tracking-[0.2em] text-[#1b2a3e]">
-                      {otpChallenge.devOtpHint}
-                    </span>
-                  </div>
-                )}
-
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
+                    maxLength={4}
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="6-digit OTP"
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="4-digit OTP"
                     className="flex-1 px-3 py-2 font-mono text-[16px] tracking-[0.3em] text-center rounded-[9px] bg-white border border-[#cbd5e1] focus:border-[#119db0] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    disabled={otpCode.length !== 6 || isBusy}
+                    disabled={otpCode.length !== 4 || isBusy}
                     className="px-5 py-2 rounded-[9px] bg-[#119db0] hover:bg-[#0e8696] text-white text-[12.5px] font-medium cursor-pointer disabled:opacity-45"
                   >
                     {isBusy ? 'Verifying...' : 'Verify & Execute'}

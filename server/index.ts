@@ -158,12 +158,10 @@ app.post('/api/v1/cases/:caseId/otp', (req, res) => {
       console.log(`[CaseManager OTP] case=${req.params.caseId} user=${actor.userId} otp=${result.devOtpCode}`);
     }
 
-    const { devOtpCode, ...safePayload } = result;
+    const { devOtpCode: _devOtpCode, ...safePayload } = result;
     res.json({
       ok: true,
       ...safePayload,
-      // Only expose devOtpHint in non-production for local testing
-      ...(IS_PROD ? {} : { devOtpHint: devOtpCode }),
     });
   } catch (err: any) {
     const status = err?.statusCode || 500;

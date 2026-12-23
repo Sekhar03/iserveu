@@ -493,10 +493,14 @@ export default function App() {
               <JobArchives
                 jobs={jobArchives}
                 onStartNewRecon={handleStartNewReconFromReport}
-                onOpenCaseManager={(jobId) => {
-                  setCaseManagerJobFilter(jobId);
-                  setActiveModule('case-manager');
-                }}
+                onOpenCaseManager={
+                  userSession.role === 'Finance'
+                    ? (jobId) => {
+                        setCaseManagerJobFilter(jobId);
+                        setActiveModule('case-manager');
+                      }
+                    : undefined
+                }
               />
             )}
 

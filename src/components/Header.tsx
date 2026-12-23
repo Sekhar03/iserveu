@@ -1,5 +1,5 @@
 ﻿import React, { useState, useRef, useEffect } from 'react';
-import { LogOut, KeyRound, ChevronDown, CheckCircle2, Mail, X, Wallet, PanelLeft } from 'lucide-react';
+import { LogOut, KeyRound, ChevronDown, CheckCircle2, Mail, X, PanelLeft } from 'lucide-react';
 import { ModuleKey, UserSession } from '../types';
 
 interface HeaderProps {
@@ -89,12 +89,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f0f4f8] text-[#475569] text-[12px] tabular-nums">
-            <Wallet className="w-3.5 h-3.5 text-[#64748b]" />
-            <span>Wallet</span>
-            <span className="font-semibold text-[#1b2a3e]">₹ 0</span>
-          </div>
-
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}

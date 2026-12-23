@@ -500,7 +500,7 @@ export default function App() {
               />
             )}
 
-            {activeModule === 'case-manager' && (
+            {activeModule === 'case-manager' && userSession.role === 'Finance' && (
               <CaseManager
                 key={caseManagerJobFilter}
                 cases={exceptionCases}

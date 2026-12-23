@@ -199,9 +199,62 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ logs, onAddAuditLog, use
 
       {/* Filters + Table */}
       <div className="hig-card overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#e2e8f0] space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="relative w-full md:w-80">
+        <div className="p-4 sm:p-5 border-b border-[#e2e8f0]">
+          <div className="flex flex-col sm:flex-row sm:items-center flex-wrap gap-2.5 text-[12px]">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value as 'All' | AuditCategory)}
+              aria-label="Filter by Category"
+              className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat === 'All' ? 'All Categories' : cat}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedSeverity}
+              onChange={(e) => setSelectedSeverity(e.target.value as 'All' | AuditSeverity)}
+              aria-label="Filter by Severity"
+              className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
+            >
+              {severities.map((sev) => (
+                <option key={sev} value={sev}>
+                  {sev === 'All' ? 'All Severities' : sev.charAt(0) + sev.slice(1).toLowerCase()}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedRole}
+              onChange={(e) => setSelectedRole(e.target.value as 'All' | 'Admin' | 'Finance' | 'System')}
+              aria-label="Filter by Role"
+              className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
+            >
+              {(['All', 'Admin', 'Finance', 'System'] as const).map((r) => (
+                <option key={r} value={r}>
+                  {r === 'All' ? 'All Roles' : r}
+                </option>
+              ))}
+            </select>
+
+            {(searchQuery || selectedCategory !== 'All' || selectedSeverity !== 'All' || selectedRole !== 'All') && (
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory('All');
+                  setSelectedSeverity('All');
+                  setSelectedRole('All');
+                }}
+                className="px-2 py-1 text-[12px] font-medium text-[#119db0] hover:opacity-80 cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+
+            <div className="relative w-full sm:w-72 sm:ml-auto">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
               <input
                 type="text"
@@ -211,70 +264,6 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ logs, onAddAuditLog, use
                 className="w-full pl-8 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] focus:ring-3 focus:ring-[#119db0]/15 text-[12.5px] text-[#1b2a3e] focus:outline-none transition"
               />
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="hig-segmented flex items-center gap-0.5">
-                {severities.map((sev) => (
-                  <button
-                    key={sev}
-                    onClick={() => setSelectedSeverity(sev)}
-                    className={`px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium transition cursor-pointer ${
-                      selectedSeverity === sev
-                        ? 'hig-segmented-active'
-                        : 'text-[#475569] hover:text-[#1b2a3e]'
-                    }`}
-                  >
-                    {sev === 'All' ? 'All' : sev.charAt(0) + sev.slice(1).toLowerCase()}
-                  </button>
-                ))}
-              </div>
-
-              <div className="hig-segmented flex items-center gap-0.5">
-                {(['All', 'Admin', 'Finance', 'System'] as const).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setSelectedRole(r)}
-                    className={`px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium transition cursor-pointer ${
-                      selectedRole === r
-                        ? 'hig-segmented-active'
-                        : 'text-[#475569] hover:text-[#1b2a3e]'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-
-              {(searchQuery || selectedCategory !== 'All' || selectedSeverity !== 'All' || selectedRole !== 'All') && (
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('All');
-                    setSelectedSeverity('All');
-                    setSelectedRole('All');
-                  }}
-                  className="px-2 py-1 text-[12px] font-medium text-[#119db0] hover:opacity-80 cursor-pointer"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
-                  selectedCategory === cat
-                    ? 'bg-[#1b2a3e] text-white'
-                    : 'bg-[#f0f4f8] text-[#475569] hover:bg-[#e2e8f0] hover:text-[#1b2a3e]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
           </div>
         </div>
 

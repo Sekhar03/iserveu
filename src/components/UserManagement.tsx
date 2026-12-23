@@ -381,20 +381,19 @@ export const UserManagement: React.FC<UserManagementProps> = ({
             User Management
           </h1>
           <p className="text-[14px] text-[#475569] mt-1">
-            Manage accounts, privilege overrides, system capabilities, and role baselines.
+            Existing Admin and Finance accounts.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setIsAddPrivilegeModalOpen(true)}
-            disabled={!isAdmin}
-            className="px-4 py-2 rounded-full bg-[#f0f4f8] hover:bg-[#e2e8f0] text-[#1b2a3e] font-medium text-[13px] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Add a new privilege feature to the system"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#475569]" />
-            <span>Add Privilege</span>
-          </button>
+          {activeTab !== 'users' && (
+            <button
+              onClick={() => setActiveTab('users')}
+              className="px-4 py-2 rounded-full bg-[#f0f4f8] hover:bg-[#e2e8f0] text-[#1b2a3e] font-medium text-[13px] transition cursor-pointer"
+            >
+              Back to Users
+            </button>
+          )}
 
           <button
             onClick={() => setIsCreateUserModalOpen(true)}
@@ -429,186 +428,35 @@ export const UserManagement: React.FC<UserManagementProps> = ({
         </div>
       )}
 
-      {/* Summary Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Total Users</span>
-            <Users className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{totalUsersCount}</p>
-          <p className="text-[11.5px] text-[#64748b] mt-0.5 tabular-nums">{activeUsersCount} active</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Admins</span>
-            <ShieldCheck className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{adminCount}</p>
-          <p className="text-[11.5px] text-[#64748b] mt-0.5">Full access</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Finance Users</span>
-            <User className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{financeCount}</p>
-          <p className="text-[11.5px] text-[#64748b] mt-0.5">Recon & reports</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Overrides</span>
-            <Key className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{customOverridesCount}</p>
-          <p className="text-[11.5px] text-[#64748b] mt-0.5">Per-user rules</p>
-        </div>
-
-        <div className="hig-card p-4 col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Privileges</span>
-            <Sliders className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{permissionsList.length}</p>
-          <p className="text-[11.5px] text-[#64748b] mt-0.5">Capabilities</p>
-        </div>
-      </div>
-
-      {/* Apple Segmented Tab Bar */}
-      <div className="overflow-x-auto">
-        <div className="hig-segmented inline-flex items-center gap-0.5 min-w-max">
-          <button
-            onClick={() => setActiveTab('users')}
-            className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'users'
-                ? 'hig-segmented-active'
-                : 'text-[#475569] hover:text-[#1b2a3e]'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Users ({usersList.length})</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab('user-privileges');
-              if (!selectedUserForPrivileges && usersList.length > 0) {
-                handleOpenPrivilegeManager(usersList[0]);
-              }
-            }}
-            className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'user-privileges'
-                ? 'hig-segmented-active'
-                : 'text-[#475569] hover:text-[#1b2a3e]'
-            }`}
-          >
-            <Key className="w-3.5 h-3.5" />
-            <span>User Privileges</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('system-privileges')}
-            className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'system-privileges'
-                ? 'hig-segmented-active'
-                : 'text-[#475569] hover:text-[#1b2a3e]'
-            }`}
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Privilege Catalog ({permissionsList.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('role-matrix')}
-            className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'role-matrix'
-                ? 'hig-segmented-active'
-                : 'text-[#475569] hover:text-[#1b2a3e]'
-            }`}
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Role Matrix</span>
-          </button>
-        </div>
-      </div>
-
       {/* ========================================================= */}
       {/* TAB 1: USER DIRECTORY & MANAGEMENT                        */}
       {/* ========================================================= */}
       {activeTab === 'users' && (
-        <div className="hig-card p-5 space-y-5">
-          {/* Controls Bar: Search & Filters */}
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 pb-3 border-b border-[#e2e8f0]">
-            {/* Search */}
-            <div className="relative w-full lg:w-84">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]" />
-              <input
-                type="text"
-                placeholder="Search by name, email, EMP ID, dept..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] focus:ring-3 focus:ring-[#119db0]/15 text-[12.5px] text-[#1b2a3e] focus:outline-none transition"
-              />
+        <div className="hig-card p-5 space-y-4">
+          {/* Controls Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-[12px]">
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value as 'All' | 'Admin' | 'Finance')}
+                aria-label="Filter by Role"
+                className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
+              >
+                <option value="All">All Roles</option>
+                <option value="Admin">Admin</option>
+                <option value="Finance">Finance</option>
+              </select>
             </div>
 
-            {/* Filter Pills */}
-            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-              {/* Role Filter */}
-              <div className="hig-segmented flex items-center gap-0.5">
-                <span className="text-[10px] font-medium text-[#64748b] uppercase px-2">Role:</span>
-                {(['All', 'Admin', 'Finance'] as const).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setRoleFilter(r)}
-                    className={`px-2.5 py-1 rounded-[12px] text-xs font-medium transition cursor-pointer ${
-                      roleFilter === r
-                        ? 'bg-[#119db0] text-white '
-                        : 'text-[#475569] hover:bg-slate-200/60'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-
-              {/* Status Filter */}
-              <div className="hig-segmented flex items-center gap-0.5">
-                <span className="text-[10px] font-medium text-[#64748b] uppercase px-2">Status:</span>
-                {(['All', 'Active', 'Inactive'] as const).map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={`px-2.5 py-1 rounded-[12px] text-xs font-medium transition cursor-pointer ${
-                      statusFilter === s
-                        ? 'bg-[#1b2a3e] text-white '
-                        : 'text-[#475569] hover:bg-slate-200/60'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-
-              {/* Privilege Filter */}
-              <div className="hig-segmented flex items-center gap-0.5">
-                <span className="text-[10px] font-medium text-[#64748b] uppercase px-2">Privilege:</span>
-                {(['All', 'Custom', 'Default'] as const).map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setOverrideFilter(p)}
-                    className={`px-2.5 py-1 rounded-[12px] text-xs font-medium transition cursor-pointer ${
-                      overrideFilter === p
-                        ? 'bg-[#1b2a3e] text-white '
-                        : 'text-[#475569] hover:bg-slate-200/60'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
+              <input
+                type="text"
+                placeholder="Search name, email, EMP ID..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] text-[12.5px] text-[#1b2a3e] focus:outline-none transition"
+              />
             </div>
           </div>
 

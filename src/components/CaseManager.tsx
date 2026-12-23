@@ -902,7 +902,6 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                   >
                     {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend OTP'}
                   </button>
-                  <span className="text-[#64748b] font-mono">{otpChallenge.challengeId}</span>
                 </div>
               </form>
             )}

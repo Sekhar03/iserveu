@@ -148,22 +148,6 @@ const DEFAULT_SEEDS: SeedDef[] = [
     statuses: { npci: 'Success', switch: 'Pending', middleware: 'Success', wallet: 'Success' },
     slaDue: '2026-08-01',
   },
-  {
-    caseId: 'CAS-260728-0008',
-    jobId: 'RECON-20260728-001',
-    subProductName: 'NSDL PA UPI',
-    categoryName: 'UPI',
-    businessDate: '2026-07-28',
-    cycle: 'Cycle 1 (00:00 - 03:00 Window)',
-    txnId: 'TXN2026072815555',
-    rrn: '420826072815555',
-    agentId: 'AGNT-8900',
-    amount: 2500,
-    channel: 'NPCI Clearing Node',
-    txnTimestamp: '2026-07-28T09:45:00.000Z',
-    statuses: { npci: 'Success', switch: 'Failed', middleware: 'Success', wallet: 'Success' },
-    slaDue: '2026-07-30',
-  },
 ];
 
 interface ChallengeRecord {

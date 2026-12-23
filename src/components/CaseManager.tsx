@@ -5,7 +5,6 @@ import {
   X,
   ChevronRight,
   CheckCircle2,
-  AlertTriangle,
   Clock,
   FolderOpen,
   ShieldCheck,
@@ -47,7 +46,6 @@ const STATUS_TABS: ('All' | MatrixCaseStatus)[] = [
   'TCC Pending',
   'TCC Raised',
   'Recheck Pending',
-  'Manual Review',
   'Closed',
 ];
 
@@ -392,11 +390,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
   }, [cases, searchQuery, statusFilter, codeFilter, jobFilter]);
 
   const totalCount = cases.length;
-  const pendingCount = cases.filter(
-    (c) =>
-      c.caseStatus.endsWith('Pending') && c.caseStatus !== 'Manual Review'
-  ).length;
-  const manualCount = cases.filter((c) => c.caseStatus === 'Manual Review').length;
+  const pendingCount = cases.filter((c) => c.caseStatus.endsWith('Pending')).length;
   const closedCount = cases.filter((c) => c.caseStatus === 'Closed').length;
 
   const handleExportCSV = () => {
@@ -511,7 +505,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
       )}
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="hig-card p-4">
           <div className="flex items-center justify-between text-[12px] text-[#475569]">
             <span>Total Cases</span>
@@ -528,15 +522,6 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
           </div>
           <p className="text-[26px] font-semibold text-[#119db0] tracking-[-0.025em] mt-1 tabular-nums">
             {pendingCount}
-          </p>
-        </div>
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Manual Review</span>
-            <AlertTriangle className="w-4 h-4 text-[#d97706]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#d97706] tracking-[-0.025em] mt-1 tabular-nums">
-            {manualCount}
           </p>
         </div>
         <div className="hig-card p-4">
@@ -591,8 +576,6 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                 className="w-full pl-8 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] text-[12.5px] text-[#1b2a3e] focus:outline-none"
               />
             </div>
-
-            <span className="text-[#64748b] tabular-nums whitespace-nowrap">{filteredCases.length} rows</span>
           </div>
         </div>
 

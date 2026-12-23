@@ -552,43 +552,26 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
 
       {/* Filters & Table */}
       <div className="hig-card overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#e2e8f0] space-y-3">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="overflow-x-auto pb-0.5">
-              <div className="hig-segmented inline-flex items-center gap-0.5 min-w-max">
-                {STATUS_TABS.map((st) => (
-                  <button
-                    key={st}
-                    onClick={() => setStatusFilter(st)}
-                    className={`px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium whitespace-nowrap transition cursor-pointer ${
-                      statusFilter === st
-                        ? 'hig-segmented-active'
-                        : 'text-[#475569] hover:text-[#1b2a3e]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <div className="p-4 sm:p-5 border-b border-[#e2e8f0]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 text-[12px]">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'All' | MatrixCaseStatus)}
+              aria-label="Filter by Status"
+              className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
+            >
+              {STATUS_TABS.map((st) => (
+                <option key={st} value={st}>
+                  {st === 'All' ? 'All Statuses' : st}
+                </option>
+              ))}
+            </select>
 
-            <div className="relative w-full lg:w-64 shrink-0">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
-              <input
-                type="text"
-                placeholder="Search Case ID, TXN, RRN..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] text-[12.5px] text-[#1b2a3e] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
             <select
               value={codeFilter}
               onChange={(e) => setCodeFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-[8px] bg-[#f0f4f8] text-[#1b2a3e] focus:outline-none"
+              aria-label="Filter by Code"
+              className="px-2.5 py-2 rounded-[9px] bg-[#f0f4f8] text-[#1b2a3e] font-medium focus:bg-white focus:border focus:border-[#119db0] focus:outline-none cursor-pointer"
             >
               <option value="All">All Codes</option>
               {codes.map((c) => (
@@ -598,20 +581,18 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
               ))}
             </select>
 
-            <select
-              value={jobFilter}
-              onChange={(e) => setJobFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-[8px] bg-[#f0f4f8] text-[#1b2a3e] focus:outline-none"
-            >
-              <option value="All">All Recon Jobs</option>
-              {jobIds.map((j) => (
-                <option key={j} value={j}>
-                  {j}
-                </option>
-              ))}
-            </select>
+            <div className="relative w-full sm:w-64 sm:ml-auto">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
+              <input
+                type="text"
+                placeholder="Search Case ID, TXN, RRN..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] text-[12.5px] text-[#1b2a3e] focus:outline-none"
+              />
+            </div>
 
-            <span className="ml-auto text-[#64748b] tabular-nums">{filteredCases.length} rows</span>
+            <span className="text-[#64748b] tabular-nums whitespace-nowrap">{filteredCases.length} rows</span>
           </div>
         </div>
 

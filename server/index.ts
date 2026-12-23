@@ -106,22 +106,6 @@ function seedDefaultCases() {
       statuses: { npci: 'Pending', switch: 'Success', middleware: 'Success', wallet: 'Success' },
       slaDue: '2026-07-31',
     },
-    {
-      caseId: 'CAS-260728-0007',
-      jobId: 'RECON-20260728-001',
-      subProductName: 'Aadharpay',
-      categoryName: 'AEPS',
-      businessDate: '2026-07-28',
-      cycle: 'Cycle 1 (00:00 - 03:00 Window)',
-      txnId: 'TXN2026072815554',
-      rrn: '420826072815554',
-      agentId: 'AGNT-7220',
-      amount: 750,
-      channel: 'GCP Switch / CBS',
-      txnTimestamp: '2026-07-28T09:40:00.000Z',
-      statuses: { npci: 'Success', switch: 'Pending', middleware: 'Success', wallet: 'Success' },
-      slaDue: '2026-08-01',
-    },
   ];
 
   for (const s of seeds) {

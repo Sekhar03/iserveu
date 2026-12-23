@@ -45,7 +45,6 @@ const STATUS_TABS: ('All' | MatrixCaseStatus)[] = [
   'RET Raised',
   'TCC Pending',
   'TCC Raised',
-  'Recheck Pending',
   'Closed',
 ];
 
@@ -63,7 +62,6 @@ const getStatusDot = (status: string) => {
     case 'Wallet Pending':
       return 'bg-[#f59e0b]';
     case 'MW Update Pending':
-    case 'Recheck Pending':
       return 'bg-[#0e8696]';
     default:
       return 'bg-[#64748b]';
@@ -120,8 +118,6 @@ const getActionOptionLabel = (ruleCode: string): string => {
       return 'RET Raised';
     case 'URCS_TCC':
       return 'TCC Raised';
-    case 'SWITCH_SYNC':
-      return 'Recheck Switch Status';
     default:
       return '';
   }

@@ -844,88 +844,28 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                 </div>
               </div>
 
-              {/* Quick Presets */}
-              <div className="p-4 rounded-[12px] bg-[#f0f4f8] space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-xs font-semibold text-[#1b2a3e]">
-                    Quick Presets
-                  </span>
-                  <span className="text-[11px] text-[#475569]">
-                    Apply a standard privilege profile
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={() => handleApplyPreset('all-grant')}
-                    disabled={!isAdmin}
-                    className="px-3 py-1.5 rounded-[9px] bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs  transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-                  >
-                    <CheckSquare className="w-3.5 h-3.5" />
-                    <span>+ Add All Privileges</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleApplyPreset('all-revoke')}
-                    disabled={!isAdmin}
-                    className="px-3 py-1.5 rounded-[9px] bg-red-600 hover:bg-red-700 text-white font-medium text-xs  transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-                  >
-                    <XSquare className="w-3.5 h-3.5" />
-                    <span>- Remove All Privileges</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleApplyPreset('recon-only')}
-                    disabled={!isAdmin}
-                    className="px-3 py-1.5 rounded-[9px] bg-[#119db0] hover:bg-[#0e8696] text-white font-medium text-xs  transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-                  >
-                    <Sliders className="w-3.5 h-3.5" />
-                    <span>Recon Operations Only</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleApplyPreset('auditor-only')}
-                    disabled={!isAdmin}
-                    className="px-3 py-1.5 rounded-[9px] bg-[#1b2a3e] hover:bg-[#0f172a] text-white font-medium text-xs  transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Auditor & Analytics</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleApplyPreset('reset-defaults')}
-                    disabled={!isAdmin}
-                    className="px-3 py-1.5 rounded-[9px] border border-[#cbd5e1] text-[#1b2a3e] hover:bg-slate-200/70 font-medium text-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ml-auto"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset to Role Defaults</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Filters for Privileges List */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-2 border-b border-[#e2e8f0]">
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
+              {/* Filters */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="relative w-full sm:w-64 shrink-0">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
                   <input
                     type="text"
-                    placeholder="Search privilege feature..."
+                    placeholder="Search privileges..."
                     value={privilegeSearchQuery}
                     onChange={(e) => setPrivilegeSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-1.5 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] focus:ring-3 focus:ring-[#119db0]/15 text-[12.5px] text-[#1b2a3e] focus:outline-none transition"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-[8px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] text-[12.5px] text-[#1b2a3e] focus:outline-none transition"
                   />
                 </div>
 
-                {/* Category Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                <div className="flex flex-wrap items-center gap-1">
                   {allCategories.map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setPrivilegeCategoryFilter(cat)}
-                      className={`px-2.5 py-1 rounded-[12px] text-[11px] font-medium transition cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium transition cursor-pointer ${
                         privilegeCategoryFilter === cat
-                          ? 'bg-[#1b2a3e] text-white '
-                          : 'bg-slate-100 text-[#475569] hover:bg-slate-200'
+                          ? 'bg-[#1b2a3e] text-white'
+                          : 'text-[#475569] hover:bg-[#f0f4f8] hover:text-[#1b2a3e]'
                       }`}
                     >
                       {cat}
@@ -935,7 +875,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
               </div>
 
               {/* Privilege Features List */}
-              <div className="rounded-[12px] border border-[#e2e8f0] divide-y divide-[#e2e8f0] max-h-[500px] overflow-y-auto">
+              <div className="rounded-[12px] border border-[#e2e8f0] divide-y divide-[#e2e8f0] max-h-[500px] overflow-y-auto bg-white">
                 {permissionsList
                   .filter((p) => {
                     const matchesQ =
@@ -960,95 +900,67 @@ export const UserManagement: React.FC<UserManagementProps> = ({
                     return (
                       <div
                         key={perm.id}
-                        className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#f8fafc] transition"
+                        className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#f8fafc] transition"
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <h5 className="font-medium text-xs text-[#1b2a3e]">{perm.name}</h5>
-                            <span className="text-[10px] font-medium text-[#475569] bg-slate-100 px-2 py-0.5 rounded border border-[#e2e8f0]">
-                              {perm.category}
-                            </span>
-
-                            {/* State Badge */}
-                            {effectiveState ? (
-                              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
-                                <Check className="w-3 h-3" />
-                                <span>Granted</span>
-                              </span>
-                            ) : (
-                              <span className="bg-red-100 text-red-700 text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
-                                <X className="w-3 h-3" />
-                                <span>Denied</span>
-                              </span>
-                            )}
-
-                            {/* Override Badge */}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-[13px] text-[#1b2a3e]">{perm.name}</span>
+                            <span className="text-[11px] text-[#64748b]">{perm.category}</span>
                             {isExplicitlyOverridden && (
                               <span
-                                className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${
-                                  effectiveState
-                                    ? 'bg-emerald-500 text-white'
-                                    : 'bg-red-500 text-white'
+                                className={`text-[10.5px] font-medium ${
+                                  effectiveState ? 'text-[#047857]' : 'text-[#ef4444]'
                                 }`}
                               >
-                                {effectiveState ? 'Custom Added' : 'Custom Removed'}
+                                · Custom
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[#475569]">{perm.description}</p>
-                          <p className="text-[10px] text-[#64748b]">
-                            Base Role Default:{' '}
-                            <strong className="text-[#475569]">
-                              {roleDefault ? 'Allowed' : 'Restricted'}
-                            </strong>
+                          <p className="text-[11.5px] text-[#64748b] mt-0.5 truncate">
+                            {perm.description}
                           </p>
                         </div>
 
-                        {/* Direct Add / Remove Buttons for This Specific User */}
                         <div className="flex items-center gap-2 shrink-0">
-                          {/* + Add Privilege */}
-                          <button
-                            type="button"
-                            onClick={() => handleAddUserPrivilege(perm.id)}
-                            disabled={!isAdmin}
-                            className={`px-3 py-1.5 rounded-[9px] text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
-                              effectiveState && isExplicitlyOverridden
-                                ? 'bg-emerald-600 text-white '
-                                : effectiveState
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                                : 'bg-slate-100 text-[#475569] hover:bg-emerald-50 hover:text-emerald-700'
-                            } disabled:opacity-40 disabled:cursor-not-allowed`}
-                            title="Explicitly add/grant this privilege to this user"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Add Privilege</span>
-                          </button>
+                          <span className="hidden md:inline text-[11px] text-[#94a3b8] mr-1">
+                            Default: {roleDefault ? 'Allow' : 'Deny'}
+                          </span>
 
-                          {/* - Remove Privilege */}
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveUserPrivilege(perm.id)}
-                            disabled={!isAdmin}
-                            className={`px-3 py-1.5 rounded-[9px] text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
-                              !effectiveState && isExplicitlyOverridden
-                                ? 'bg-red-600 text-white '
-                                : !effectiveState
-                                ? 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100'
-                                : 'bg-slate-100 text-[#475569] hover:bg-red-50 hover:text-red-600'
-                            } disabled:opacity-40 disabled:cursor-not-allowed`}
-                            title="Explicitly remove/revoke this privilege from this user"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            <span>Remove Privilege</span>
-                          </button>
+                          <div className="inline-flex items-center p-0.5 rounded-[8px] bg-[#f0f4f8] border border-[#e2e8f0]">
+                            <button
+                              type="button"
+                              onClick={() => handleAddUserPrivilege(perm.id)}
+                              disabled={!isAdmin}
+                              className={`px-3 py-1 rounded-[6px] text-[12px] font-medium transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                effectiveState
+                                  ? 'bg-white text-[#047857] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                  : 'text-[#64748b] hover:text-[#1b2a3e]'
+                              }`}
+                              title="Allow this privilege"
+                            >
+                              Allow
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveUserPrivilege(perm.id)}
+                              disabled={!isAdmin}
+                              className={`px-3 py-1 rounded-[6px] text-[12px] font-medium transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                !effectiveState
+                                  ? 'bg-white text-[#ef4444] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                                  : 'text-[#64748b] hover:text-[#1b2a3e]'
+                              }`}
+                              title="Deny this privilege"
+                            >
+                              Deny
+                            </button>
+                          </div>
 
-                          {/* Reset */}
                           {isExplicitlyOverridden && (
                             <button
                               type="button"
                               onClick={() => handleResetUserPrivilege(perm.id)}
                               disabled={!isAdmin}
-                              className="px-2 py-1 text-[11px] font-medium text-[#64748b] hover:text-[#1b2a3e] transition cursor-pointer"
+                              className="text-[11.5px] font-medium text-[#64748b] hover:text-[#1b2a3e] transition cursor-pointer px-1"
                               title="Reset to role default"
                             >
                               Reset

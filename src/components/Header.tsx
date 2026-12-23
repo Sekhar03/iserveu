@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ShieldCheck, LogOut, KeyRound, ChevronDown, CheckCircle, Mail, X, Wallet, Menu } from 'lucide-react';
+﻿import React, { useState, useRef, useEffect } from 'react';
+import { LogOut, KeyRound, ChevronDown, CheckCircle2, Mail, X, Wallet, PanelLeft } from 'lucide-react';
 import { ModuleKey, UserSession } from '../types';
 
 interface HeaderProps {
@@ -25,11 +25,11 @@ export const Header: React.FC<HeaderProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const titles: Record<ModuleKey, string> = {
-    'product-recon': 'Product Reconciliation Engine',
-    'job-archives': 'Reconciliation Report & Historical Logs',
-    'admin-settings': 'User Management & Privilege Control',
-    'user-management': 'User Management & Privilege Control',
-    'audit-trail': 'Audit Trail & Regulatory Compliance Logs',
+    'product-recon': 'Product Reconciliation',
+    'job-archives': 'Reports',
+    'admin-settings': 'User Management',
+    'user-management': 'User Management',
+    'audit-trail': 'Audit Trail',
   };
 
   const getInitials = () => {
@@ -39,7 +39,6 @@ export const Header: React.FC<HeaderProps> = ({
     return userSession.role === 'Admin' ? 'AD' : 'FN';
   };
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -57,212 +56,162 @@ export const Header: React.FC<HeaderProps> = ({
       setResetSent(false);
       setIsForgotModalOpen(false);
       setIsProfileOpen(false);
-    }, 2200);
+    }, 2000);
   };
 
   return (
     <>
-      <header className="h-[72px] bg-white border-b border-[#e2e8f0] px-4 sm:px-6 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+      <header className="h-[58px] bg-white/80 backdrop-blur-xl border-b border-[#e2e8f0] px-4 sm:px-5 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-3 min-w-0">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition cursor-pointer shrink-0"
-              title={isSidebarOpen ? 'Collapse Sidebar' : 'Expand Sidebar'}
+              className="w-8 h-8 rounded-[8px] hover:bg-[#f0f4f8] text-[#475569] hover:text-[#1b2a3e] transition flex items-center justify-center cursor-pointer shrink-0"
+              title={isSidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}
+              aria-label={isSidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}
             >
-              <Menu className="w-5 h-5" />
+              <PanelLeft className="w-[17px] h-[17px]" />
             </button>
           )}
 
-          {/* NSDL Payments Bank | iServeU Co-branded Logo */}
-          <div className="flex items-center shrink-0">
-            <img
-              src="/nsdl_iserveu_header_logo.svg"
-              alt="NSDL Payments Bank | iServeU"
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0"
-            />
-          </div>
+          <img
+            src="/nsdl_iserveu_header_logo.svg"
+            alt="NSDL Payments Bank | iServeU"
+            className="h-[26px] sm:h-[28px] w-auto object-contain shrink-0"
+          />
 
-          <div className="h-7 w-px bg-slate-200 hidden lg:block shrink-0" />
+          <div className="h-4 w-px bg-black/[0.1] hidden md:block shrink-0 mx-0.5" />
 
-          <div className="min-w-0 hidden md:block">
-            <h1 className="text-sm md:text-base font-bold text-[#1b2a3e] tracking-tight truncate">
-              {titles[activeModule]}
-            </h1>
-            <p className="text-[11px] text-[#475569] font-medium hidden xl:block truncate">
-              Automated Transaction Matching & Discrepancy Reporting
-            </p>
-          </div>
+          <span className="text-[13px] font-medium text-[#475569] truncate hidden md:block">
+            {titles[activeModule]}
+          </span>
         </div>
 
-        {/* Top Right Section: Wallet & Profile */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Wallet ₹ 0 indicator as seen in NSDL dashboard */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold">
-            <Wallet className="w-4 h-4 text-slate-600" />
-            <span>Wallet: <span className="font-extrabold text-slate-900">₹ 0</span></span>
+        <div className="flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f0f4f8] text-[#475569] text-[12px] tabular-nums">
+            <Wallet className="w-3.5 h-3.5 text-[#64748b]" />
+            <span>Wallet</span>
+            <span className="font-semibold text-[#1b2a3e]">₹ 0</span>
           </div>
 
-        {/* Top Right Profile Section */}
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex items-center gap-3 p-1.5 pr-3 rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] hover:bg-[#f0f4f8] hover:border-[#119db0]/40 transition-all cursor-pointer shadow-xs group"
-          >
-            {/* Profile Avatar Pic */}
-            <div className="relative">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#1b2a3e] to-[#119db0] text-white font-bold text-xs flex items-center justify-center shadow-xs border-2 border-white">
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={() => setIsProfileOpen(!isProfileOpen)}
+              className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-[#f0f4f8] transition cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-full bg-[#1b2a3e] text-white font-medium text-[11px] flex items-center justify-center shrink-0">
                 {getInitials()}
               </div>
-              <span className="w-3 h-3 rounded-full bg-[#10b981] border-2 border-white absolute bottom-0 right-0" />
-            </div>
 
-            {/* Profile Text Info */}
-            <div className="text-left hidden sm:block">
-              <div className="text-xs font-bold text-[#1b2a3e] flex items-center gap-1.5 leading-tight">
-                <span>{userSession.name || userSession.title || 'User'}</span>
-                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
-                  userSession.role === 'Admin'
-                    ? 'bg-[#1b2a3e] text-white border-[#1b2a3e]'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                }`}>
-                  {userSession.role || 'Admin'}
-                </span>
-              </div>
-              <p className="text-[10px] text-[#475569] font-medium truncate mt-0.5">
-                {userSession.title || 'Platform Operator'}
-              </p>
-            </div>
+              <span className="text-[13px] font-medium text-[#1b2a3e] hidden sm:block">
+                {userSession.name || userSession.title || 'User'}
+              </span>
 
-            <ChevronDown className={`w-4 h-4 text-[#475569] group-hover:text-[#119db0] transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`} />
-          </button>
+              <ChevronDown className={`w-3.5 h-3.5 text-[#64748b] transition-transform duration-150 ${isProfileOpen ? 'rotate-180' : ''}`} />
+            </button>
 
-          {/* Profile Dropdown Menu */}
-          {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#e2e8f0] py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-              {/* Dropdown User Header */}
-              <div className="px-4 py-3 border-b border-[#e2e8f0] bg-[#f8fafc]/80">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#1b2a3e] text-[#23c5da] font-bold text-xs flex items-center justify-center shrink-0 border border-[#23c5da]/30">
-                    {getInitials()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#1b2a3e] truncate">
-                      {userSession.name || userSession.title}
-                    </p>
-                    <p className="text-[10px] text-[#119db0] truncate mt-0.5 font-medium">
-                      {userSession.username || 'admin@iserveu.in'}
-                    </p>
-                    <div className="mt-1">
-                      <span className={`inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-full ${
-                        userSession.role === 'Admin'
-                          ? 'bg-[#1b2a3e] text-[#00D2D3]'
-                          : 'bg-emerald-100 text-emerald-800'
-                      }`}>
-                        Role: {userSession.role || 'Admin'}
-                      </span>
-                    </div>
-                  </div>
+            {isProfileOpen && (
+              <div className="absolute right-0 mt-2 w-60 bg-white/95 backdrop-blur-xl rounded-[14px] shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.06)] border border-[#e2e8f0] py-1.5 z-50">
+                <div className="px-3.5 py-2.5 border-b border-[#e2e8f0]">
+                  <p className="text-[13px] font-semibold text-[#1b2a3e] truncate">
+                    {userSession.name || userSession.title}
+                  </p>
+                  <p className="text-[12px] text-[#475569] truncate mt-0.5">
+                    {userSession.username || 'admin@iserveu.in'}
+                  </p>
+                  <span className="inline-block mt-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f0f4f8] text-[#475569]">
+                    {userSession.title || 'Operator'} · {userSession.role || 'Admin'}
+                  </span>
+                </div>
+
+                <div className="p-1.5 space-y-0.5">
+                  <button
+                    onClick={() => setIsForgotModalOpen(true)}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] text-[13px] text-[#1b2a3e] hover:bg-[#f0f4f8] transition cursor-pointer text-left"
+                  >
+                    <KeyRound className="w-4 h-4 text-[#475569]" />
+                    <span>Reset Password</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] text-[13px] text-[#ef4444] hover:bg-[#ef4444]/[0.07] transition cursor-pointer text-left"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
                 </div>
               </div>
-
-              {/* Menu Options */}
-              <div className="p-1.5 space-y-1">
-                {/* Option 1: Forgot Password */}
-                <button
-                  onClick={() => setIsForgotModalOpen(true)}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#1b2a3e] hover:bg-[#f0f4f8] transition-colors cursor-pointer text-left"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-[#119db0]/10 text-[#119db0] flex items-center justify-center shrink-0">
-                    <KeyRound className="w-4 h-4" />
-                  </div>
-                  <span>Forgot Password</span>
-                </button>
-
-                {/* Option 2: Logout */}
-                <button
-                  onClick={() => {
-                    setIsProfileOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#ef4444] hover:bg-[#ef4444]/10 transition-colors cursor-pointer text-left"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-[#ef4444]/10 text-[#ef4444] flex items-center justify-center shrink-0">
-                    <LogOut className="w-4 h-4" />
-                  </div>
-                  <span>Logout</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Forgot Password Modal */}
+      {/* Reset Password Sheet */}
       {isForgotModalOpen && (
-        <div className="fixed inset-0 bg-[#1b2a3e]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#e2e8f0] relative">
+        <div className="fixed inset-0 bg-[#1b2a3e]/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="hig-sheet max-w-[400px] w-full p-6 relative">
             <button
               onClick={() => setIsForgotModalOpen(false)}
-              className="absolute top-4 right-4 text-[#475569] hover:text-[#1b2a3e] p-1 rounded-lg hover:bg-[#f0f4f8] transition cursor-pointer"
+              className="absolute top-4 right-4 text-[#64748b] hover:text-[#1b2a3e] w-7 h-7 rounded-full hover:bg-[#f0f4f8] flex items-center justify-center transition cursor-pointer"
+              aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-[#119db0]/15 text-[#119db0] flex items-center justify-center">
-                <KeyRound className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-[#1b2a3e]">Forgot Password?</h3>
-                <p className="text-xs text-[#475569]">Reset credentials for Finance Admin account</p>
-              </div>
+            <div className="mb-5 pr-6">
+              <h3 className="text-[17px] font-semibold text-[#1b2a3e] tracking-[-0.02em]">
+                Reset Password
+              </h3>
+              <p className="text-[13px] text-[#475569] mt-1">
+                We will send a secure reset link to your registered email.
+              </p>
             </div>
 
             {resetSent ? (
-              <div className="p-4 rounded-xl bg-[#10b981]/15 border border-[#10b981]/30 text-center space-y-2 my-2 animate-in zoom-in-95 duration-200">
-                <CheckCircle className="w-8 h-8 text-[#10b981] mx-auto" />
-                <h4 className="font-bold text-sm text-[#1b2a3e]">Password Reset Email Sent!</h4>
-                <p className="text-xs text-[#475569]">
-                  We have dispatched a secure password reset link to <strong className="text-[#1b2a3e]">{resetEmail}</strong>. Please check your inbox.
-                </p>
+              <div className="p-4 rounded-[12px] bg-[#10b981]/[0.08] flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#10b981] mt-0.5 shrink-0" />
+                <div className="text-[13px] text-[#1b2a3e]">
+                  <p className="font-medium">Reset link sent</p>
+                  <p className="text-[#475569] mt-0.5">
+                    Check your inbox at <span className="font-medium text-[#1b2a3e]">{resetEmail}</span>.
+                  </p>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSendReset} className="space-y-4">
-                <p className="text-xs text-[#475569]">
-                  Enter your registered administrator email address below to receive an official password reset authorization link.
-                </p>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1b2a3e] mb-1 uppercase tracking-wider">
-                    Admin Email Address
+                <div className="space-y-1.5">
+                  <label className="block text-[12px] font-medium text-[#475569]">
+                    Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
+                    <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
                     <input
                       type="email"
                       value={resetEmail}
                       onChange={(e) => setResetEmail(e.target.value)}
                       required
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#e2e8f0] text-xs font-medium text-[#1b2a3e] focus:outline-none focus:ring-2 focus:ring-[#119db0]"
+                      className="w-full pl-9 pr-3 py-2 rounded-[9px] bg-[#f0f4f8] border border-transparent focus:bg-white focus:border-[#119db0] focus:ring-3 focus:ring-[#119db0]/15 text-[13px] text-[#1b2a3e] focus:outline-none transition"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-2">
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setIsForgotModalOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[#e2e8f0] text-xs font-bold text-[#475569] hover:bg-[#f0f4f8] transition cursor-pointer"
+                    className="py-2 rounded-[9px] bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[13px] font-medium text-[#1b2a3e] transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#119db0] hover:bg-[#0e8696] text-white text-xs font-bold shadow-md shadow-[#119db0]/25 transition cursor-pointer"
+                    className="py-2 rounded-[9px] bg-[#119db0] hover:bg-[#0e8696] text-white text-[13px] font-medium transition cursor-pointer"
                   >
-                    Send Reset Link
+                    Send Link
                   </button>
                 </div>
               </form>
@@ -273,4 +222,3 @@ export const Header: React.FC<HeaderProps> = ({
     </>
   );
 };
-

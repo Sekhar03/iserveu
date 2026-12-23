@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { UserSession, ModuleKey, BusinessVerticalId, Category, SubProduct, FileState, ReconRecord, ReconJob, AppUser, RolePermission, AuditLogEntry, AuditCategory, AuditSeverity } from './types';
 import { CheckCircle2, X } from 'lucide-react';
 import { LoginPortal } from './components/LoginPortal';
@@ -6,7 +6,6 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { SingleScreenRecon } from './components/SingleScreenRecon';
 import { JobArchives } from './components/JobArchives';
-import { AdminSettings } from './components/AdminSettings';
 import { UserManagement } from './components/UserManagement';
 import { AuditTrail } from './components/AuditTrail';
 import { INITIAL_JOB_ARCHIVES } from './data/mockArchives';
@@ -342,8 +341,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans">
-      {/* Top Header matching image 108 */}
+    <div className="min-h-screen bg-[#f0f4f8] text-[#1b2a3e] flex flex-col">
+      {/* Unified Frosted Toolbar */}
       <Header
         activeModule={activeModule}
         userSession={userSession}
@@ -353,7 +352,7 @@ export default function App() {
       />
 
       <div className="flex-1 flex min-w-0">
-        {/* Sidebar */}
+        {/* Light macOS Sidebar */}
         <Sidebar
           activeModule={activeModule}
           onSelectModule={setActiveModule}
@@ -364,9 +363,9 @@ export default function App() {
           isOpen={isSidebarOpen}
         />
 
-        {/* Main Workspace Area */}
+        {/* Workspace */}
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-          <main className="p-6 sm:p-8 max-w-7xl mx-auto w-full">
+          <main className="px-6 py-7 sm:px-8 sm:py-8 max-w-[1220px] mx-auto w-full">
             {activeModule === 'product-recon' && (
               <SingleScreenRecon
                 onReconciliationInitiated={handleReconciliationInitiated}
@@ -410,51 +409,65 @@ export default function App() {
         </div>
       </div>
 
-      {/* Reconciliation Initiated Modal */}
+      {/* Reconciliation Initiated Sheet */}
       {showInitiationModal && selectedSubProduct && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-100 relative text-center space-y-6">
+        <div className="fixed inset-0 bg-[#1b2a3e]/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="hig-sheet p-6 max-w-[400px] w-full relative space-y-5">
             <button
               onClick={() => setShowInitiationModal(false)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition cursor-pointer"
+              className="absolute top-4 right-4 text-[#64748b] hover:text-[#1b2a3e] w-7 h-7 rounded-full hover:bg-[#f0f4f8] flex items-center justify-center transition cursor-pointer"
+              aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
 
-            {/* Circular Check Icon with NSDL Burgundy / Emerald Accent */}
-            <div className="w-20 h-20 rounded-3xl bg-[#851419]/10 text-[#851419] flex items-center justify-center mx-auto shadow-xs">
-              <div className="w-10 h-10 rounded-full border-[3px] border-[#851419] flex items-center justify-center text-[#851419]">
-                <CheckCircle2 className="w-9 h-9 fill-[#851419] text-white stroke-[2.5]" />
+            <div className="flex flex-col items-center text-center pt-2 space-y-2.5">
+              <div className="w-11 h-11 rounded-full bg-[#851419]/10 text-[#851419] flex items-center justify-center">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-[17px] font-semibold text-[#1b2a3e] tracking-[-0.02em]">
+                  Reconciliation Initiated
+                </h3>
+                <p className="text-[13px] text-[#475569] leading-relaxed">
+                  Queued for <span className="font-medium text-[#1b2a3e]">{selectedSubProduct.name}</span>
+                  {selectedSubProduct.description ? ` (${selectedSubProduct.description})` : ''}.
+                </p>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-[#851419]/10 text-[#851419] px-4 py-1.5 rounded-full border border-[#851419]/25">
-                RECONCILIATION INITIATED
-              </span>
-              <h3 className="text-2xl font-extrabold text-[#0f172a] tracking-tight">
-                Reconciliation Initiated Successfully!
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-                Reconciliation process for <span className="font-bold text-[#0f172a]">{selectedSubProduct.name} {selectedSubProduct.description ? `(${selectedSubProduct.description})` : ''}</span> ({targetDate} — {targetCycle}) has been initiated for NSDL Payments Bank.
-              </p>
+            <div className="rounded-[12px] bg-[#f0f4f8] divide-y divide-[#e2e8f0] text-[13px] tabular-nums">
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-[#475569]">Business Date</span>
+                <span className="font-medium text-[#1b2a3e]">{targetDate}</span>
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-[#475569]">Settlement Cycle</span>
+                <span className="font-medium text-[#1b2a3e] truncate ml-4">{targetCycle}</span>
+              </div>
+              {currentJob && (
+                <div className="flex items-center justify-between px-3.5 py-2.5">
+                  <span className="text-[#475569]">Job Reference</span>
+                  <span className="font-mono text-[12px] font-medium text-[#1b2a3e]">{currentJob.id}</span>
+                </div>
+              )}
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
               <button
                 onClick={() => setShowInitiationModal(false)}
-                className="w-full py-3.5 rounded-2xl bg-[#851419] hover:bg-[#721115] text-white font-bold text-sm shadow-md shadow-[#851419]/25 transition cursor-pointer flex items-center justify-center"
+                className="py-2 px-4 rounded-[9px] bg-[#851419] hover:bg-[#721115] text-white font-medium text-[13px] transition cursor-pointer"
               >
-                <span>Start New Reconciliation</span>
+                New Run
               </button>
               <button
                 onClick={() => {
                   setShowInitiationModal(false);
                   setActiveModule('job-archives');
                 }}
-                className="w-full py-3.5 rounded-2xl bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-sm shadow-sm transition cursor-pointer flex items-center justify-center"
+                className="py-2 px-4 rounded-[9px] bg-[#1b2a3e] hover:bg-[#0f172a] text-white font-medium text-[13px] transition cursor-pointer"
               >
-                <span>View in Report Section</span>
+                View Reports
               </button>
             </div>
           </div>

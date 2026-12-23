@@ -1,16 +1,18 @@
 ﻿import React, { useState } from 'react';
-import { UserSession, ModuleKey, BusinessVerticalId, Category, SubProduct, FileState, ReconRecord, ReconJob, AppUser, RolePermission, AuditLogEntry, AuditCategory, AuditSeverity } from './types';
+import { UserSession, ModuleKey, BusinessVerticalId, Category, SubProduct, FileState, ReconRecord, ReconJob, AppUser, RolePermission, AuditLogEntry, AuditCategory, AuditSeverity, ExceptionCase } from './types';
 import { CheckCircle2, X } from 'lucide-react';
 import { LoginPortal } from './components/LoginPortal';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { SingleScreenRecon } from './components/SingleScreenRecon';
 import { JobArchives } from './components/JobArchives';
+import { CaseManager } from './components/CaseManager';
 import { UserManagement } from './components/UserManagement';
 import { AuditTrail } from './components/AuditTrail';
 import { INITIAL_JOB_ARCHIVES } from './data/mockArchives';
 import { INITIAL_USERS, INITIAL_ROLE_PERMISSIONS } from './data/initialUsers';
 import { INITIAL_AUDIT_LOGS } from './data/mockAuditLogs';
+import { buildCasesFromJob, buildInitialCases } from './utils/caseBuilder';
 
 export default function App() {
   // Registered Users State (Admin can add new Finance users)
@@ -50,6 +52,12 @@ export default function App() {
 
   // Job Archives State
   const [jobArchives, setJobArchives] = useState<ReconJob[]>(INITIAL_JOB_ARCHIVES);
+
+  // Exception Case Manager State
+  const [exceptionCases, setExceptionCases] = useState<ExceptionCase[]>(() =>
+    buildInitialCases(INITIAL_JOB_ARCHIVES, INITIAL_USERS)
+  );
+  const [caseManagerJobFilter, setCaseManagerJobFilter] = useState<string>('All');
 
   // Initiation Modal
   const [showInitiationModal, setShowInitiationModal] = useState<boolean>(false);
@@ -309,6 +317,15 @@ export default function App() {
       return [job, ...prev];
     });
 
+    // Auto-create exception cases from mismatched records (status derived from mismatch rule)
+    const newCases = buildCasesFromJob(job, usersList, {
+      maxPerJob: 15,
+      seedOffset: exceptionCases.length,
+    });
+    if (newCases.length > 0) {
+      setExceptionCases((prev) => [...newCases, ...prev]);
+    }
+
     logAuditEvent(
       'RECON_JOB_INITIATED',
       'Reconciliation Engine',
@@ -335,6 +352,97 @@ export default function App() {
     setActiveModule('product-recon');
   };
 
+  // Case Manager handlers (syncs updated Switch & Middleware back to mismatch records in jobArchives)
+  const handleUpdateCase = (
+    caseId: string,
+    updates: Partial<ExceptionCase>,
+    auditAction?: string,
+    auditDetail?: string,
+    auditMetadata?: Record<string, any>
+  ) => {
+    const targetCase = exceptionCases.find((c) => c.caseId === caseId);
+    setExceptionCases((prev) =>
+      prev.map((c) => (c.caseId === caseId ? { ...c, ...updates } : c))
+    );
+
+    if (
+      targetCase &&
+      (updates.switchStatus !== undefined ||
+        updates.middlewareStatus !== undefined ||
+        updates.recommendedAction !== undefined)
+    ) {
+      setJobArchives((prev) =>
+        prev.map((job) => {
+          if (job.id !== targetCase.jobId) return job;
+          return {
+            ...job,
+            mismatchedData: job.mismatchedData.map((rec) => {
+              if (rec.txnId !== targetCase.txnId) return rec;
+              return {
+                ...rec,
+                switchStatus: updates.switchStatus ?? rec.switchStatus,
+                middlewareStatus: updates.middlewareStatus ?? rec.middlewareStatus,
+                actionToBeTaken: updates.recommendedAction ?? rec.actionToBeTaken,
+                discrepancyReason: updates.recommendedAction ?? rec.discrepancyReason,
+              };
+            }),
+          };
+        })
+      );
+    }
+
+    if (auditAction && auditDetail) {
+      logAuditEvent(
+        auditAction,
+        'Discrepancy Handling',
+        auditDetail,
+        `Case: ${caseId}`,
+        auditAction.includes('CLOSED') || auditAction.includes('RAISED') || auditAction.includes('UPDATED')
+          ? 'SUCCESS'
+          : 'INFO',
+        auditMetadata
+      );
+    }
+  };
+
+  const handleBulkUpdateCases = (
+    caseIds: string[],
+    updates: Partial<ExceptionCase>,
+    auditDetail: string,
+    auditMetadata?: Record<string, any>
+  ) => {
+    const idSet = new Set(caseIds);
+    setExceptionCases((prev) =>
+      prev.map((c) => (idSet.has(c.caseId) ? { ...c, ...updates } : c))
+    );
+    logAuditEvent(
+      'CASES_BULK_UPDATED',
+      'Discrepancy Handling',
+      auditDetail,
+      `${caseIds.length} Exception Cases`,
+      updates.status === 'Closed' ? 'SUCCESS' : 'INFO',
+      {
+        count: caseIds.length,
+        updates: { status: updates.status },
+        ...auditMetadata,
+      }
+    );
+  };
+
+  const handleImportCases = (newCases: ExceptionCase[], fileName: string) => {
+    setExceptionCases((prev) => [...newCases, ...prev]);
+    logAuditEvent(
+      'MISMATCH_FILE_IMPORTED',
+      'Discrepancy Handling',
+      `Imported ${newCases.length} mismatch exception case(s) from "${fileName}" into Case Manager.`,
+      `File: ${fileName}`,
+      'SUCCESS',
+      { fileName, importedCount: newCases.length }
+    );
+  };
+
+  const openCasesCount = exceptionCases.filter((c) => c.status !== 'Closed').length;
+
   // Render Login Portal if not logged in
   if (!userSession.isLoggedIn) {
     return <LoginPortal usersList={usersList} onLoginSuccess={handleLoginSuccess} />;
@@ -355,12 +463,16 @@ export default function App() {
         {/* Light macOS Sidebar */}
         <Sidebar
           activeModule={activeModule}
-          onSelectModule={setActiveModule}
+          onSelectModule={(mod) => {
+            if (mod === 'case-manager') setCaseManagerJobFilter('All');
+            setActiveModule(mod);
+          }}
           activeVertical={activeVertical}
           onSelectVertical={handleSelectVertical}
           userSession={userSession}
           onLogout={handleLogout}
           isOpen={isSidebarOpen}
+          openCasesCount={openCasesCount}
         />
 
         {/* Workspace */}
@@ -378,7 +490,27 @@ export default function App() {
             )}
 
             {activeModule === 'job-archives' && (
-              <JobArchives jobs={jobArchives} onStartNewRecon={handleStartNewReconFromReport} />
+              <JobArchives
+                jobs={jobArchives}
+                onStartNewRecon={handleStartNewReconFromReport}
+                onOpenCaseManager={(jobId) => {
+                  setCaseManagerJobFilter(jobId);
+                  setActiveModule('case-manager');
+                }}
+              />
+            )}
+
+            {activeModule === 'case-manager' && (
+              <CaseManager
+                key={caseManagerJobFilter}
+                cases={exceptionCases}
+                usersList={usersList}
+                userSession={userSession}
+                initialJobFilter={caseManagerJobFilter}
+                onUpdateCase={handleUpdateCase}
+                onBulkUpdateCases={handleBulkUpdateCases}
+                onImportCases={handleImportCases}
+              />
             )}
 
             {(activeModule === 'user-management' || activeModule === 'admin-settings') && (

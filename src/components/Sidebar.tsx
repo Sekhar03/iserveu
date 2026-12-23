@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, History, ChevronDown, ChevronRight, Users, ClipboardList } from 'lucide-react';
+import { Layers, History, ChevronDown, ChevronRight, Users, ClipboardList, Briefcase } from 'lucide-react';
 import { ModuleKey, UserSession, BusinessVerticalId } from '../types';
 import { BUSINESS_VERTICALS } from '../data/categoriesAndSubProducts';
 
@@ -11,6 +11,7 @@ interface SidebarProps {
   userSession: UserSession;
   onLogout: () => void;
   isOpen?: boolean;
+  openCasesCount?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -20,6 +21,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectVertical,
   userSession,
   isOpen = true,
+  openCasesCount = 0,
 }) => {
   const [isProductReconExpanded, setIsProductReconExpanded] = useState<boolean>(true);
 
@@ -108,6 +110,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <History className={`w-[16px] h-[16px] ${activeModule === 'job-archives' ? 'text-white' : 'text-[#23c5da]'}`} />
             <span>Report</span>
+          </button>
+
+          {/* Case Manager */}
+          <button
+            type="button"
+            onClick={() => onSelectModule('case-manager')}
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[13px] transition cursor-pointer ${
+              activeModule === 'case-manager'
+                ? 'bg-[#119db0] text-white font-medium'
+                : 'text-slate-300 hover:bg-[#253650] hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Briefcase className={`w-[16px] h-[16px] ${activeModule === 'case-manager' ? 'text-white' : 'text-[#23c5da]'}`} />
+              <span>Case Manager</span>
+            </div>
+            {openCasesCount > 0 && (
+              <span
+                className={`text-[11px] font-medium tabular-nums ${
+                  activeModule === 'case-manager' ? 'text-white/90' : 'text-slate-400'
+                }`}
+              >
+                {openCasesCount}
+              </span>
+            )}
           </button>
 
           {/* User Management */}

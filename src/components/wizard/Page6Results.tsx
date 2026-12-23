@@ -10,6 +10,15 @@ import {
 } from 'lucide-react';
 import { SubProduct, ReconRecord, ReconJob, FileState } from '../../types';
 import { exportToExcel, exportSettlementToExcel } from '../../utils/excelExporter';
+import { EXCEPTION_RULES } from '../../utils/caseBuilder';
+
+const getLegStatusColor = (status: string) => {
+  const s = (status || '').toLowerCase();
+  if (s === 'success') return 'text-[#10b981]';
+  if (s === 'failed') return 'text-[#ef4444]';
+  if (s === 'inprogress' || s === 'pending') return 'text-[#d97706]';
+  return 'text-[#64748b]';
+};
 
 interface Page6ResultsProps {
   subProduct: SubProduct;
@@ -190,6 +199,42 @@ export const Page6Results: React.FC<Page6ResultsProps> = ({
             </div>
             <Download className="w-4 h-4 text-[#119db0] shrink-0" />
           </button>
+        </div>
+      </div>
+
+      {/* Status Mismatch Exception Handling Matrix */}
+      <div className="rounded-[12px] border border-[#e2e8f0] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#f8fafc] border-b border-[#e2e8f0] flex items-center justify-between text-[12px] font-medium text-[#475569]">
+          <span>Exception Handling Rules (by Status Mismatch)</span>
+          <span className="text-[11px] text-[#64748b] tabular-nums">{EXCEPTION_RULES.length} rules</span>
+        </div>
+        <div className="overflow-x-auto bg-white">
+          <table className="w-full text-left border-collapse text-[12px]">
+            <thead>
+              <tr className="text-[11px] font-semibold text-[#64748b] border-b border-[#e2e8f0] bg-[#f8fafc]/60">
+                <th className="py-2 px-4">NPCI</th>
+                <th className="py-2 px-3">Switch</th>
+                <th className="py-2 px-3">Middleware</th>
+                <th className="py-2 px-3">Wallet</th>
+                <th className="py-2 px-3">Code</th>
+                <th className="py-2 px-3 whitespace-nowrap">Case Status</th>
+                <th className="py-2 px-4">Action to be taken</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e2e8f0]">
+              {EXCEPTION_RULES.map((rule, idx) => (
+                <tr key={idx} className="hover:bg-[#f0f4f8]/50">
+                  <td className={`py-2 px-4 font-medium ${getLegStatusColor(rule.npci)}`}>{rule.npci}</td>
+                  <td className={`py-2 px-3 font-medium ${getLegStatusColor(rule.switch)}`}>{rule.switch}</td>
+                  <td className={`py-2 px-3 font-medium ${getLegStatusColor(rule.middleware)}`}>{rule.middleware}</td>
+                  <td className={`py-2 px-3 font-medium ${getLegStatusColor(rule.wallet)}`}>{rule.wallet}</td>
+                  <td className="py-2 px-3 font-mono text-[11px] text-[#1b2a3e]">{rule.code}</td>
+                  <td className="py-2 px-3 whitespace-nowrap text-[#1b2a3e] font-medium">{rule.defaultStatus}</td>
+                  <td className="py-2 px-4 text-[#475569]">{rule.action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

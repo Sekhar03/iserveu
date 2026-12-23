@@ -16,9 +16,10 @@ import { Page6Results } from './wizard/Page6Results';
 interface JobArchivesProps {
   jobs: ReconJob[];
   onStartNewRecon?: () => void;
+  onOpenCaseManager?: (jobId: string) => void;
 }
 
-export const JobArchives: React.FC<JobArchivesProps> = ({ jobs }) => {
+export const JobArchives: React.FC<JobArchivesProps> = ({ jobs, onOpenCaseManager }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterProduct, setFilterProduct] = useState<string>('all');
@@ -387,13 +388,23 @@ export const JobArchives: React.FC<JobArchivesProps> = ({ jobs }) => {
                                     {job.subProductName} — {job.date} ({job.cycle})
                                   </h4>
                                 </div>
-                                <button
-                                  onClick={() => toggleJobExpand(job.id)}
-                                  className="px-3 py-1 rounded-full bg-[#f0f4f8] hover:bg-[#e2e8f0] text-[#1b2a3e] text-[12px] font-medium transition cursor-pointer flex items-center gap-1 self-start sm:self-auto"
-                                >
-                                  <ChevronUp className="w-3.5 h-3.5" />
-                                  <span>Collapse</span>
-                                </button>
+                                <div className="flex items-center gap-2 self-start sm:self-auto">
+                                  {onOpenCaseManager && (
+                                    <button
+                                      onClick={() => onOpenCaseManager(job.id)}
+                                      className="px-3 py-1 rounded-full bg-[#119db0] hover:bg-[#0e8696] text-white text-[12px] font-medium transition cursor-pointer"
+                                    >
+                                      Open in Case Manager
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={() => toggleJobExpand(job.id)}
+                                    className="px-3 py-1 rounded-full bg-[#f0f4f8] hover:bg-[#e2e8f0] text-[#1b2a3e] text-[12px] font-medium transition cursor-pointer flex items-center gap-1"
+                                  >
+                                    <ChevronUp className="w-3.5 h-3.5" />
+                                    <span>Collapse</span>
+                                  </button>
+                                </div>
                               </div>
 
                               <Page6Results

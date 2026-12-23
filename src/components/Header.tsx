@@ -27,6 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   const titles: Record<ModuleKey, string> = {
     'product-recon': 'Product Reconciliation',
     'job-archives': 'Reports',
+    'case-manager': 'Case Manager',
     'admin-settings': 'User Management',
     'user-management': 'User Management',
     'audit-trail': 'Audit Trail',

@@ -34,7 +34,7 @@ export interface UserSession {
   userPrivileges?: Record<string, boolean>;
 }
 
-export type ModuleKey = 'product-recon' | 'job-archives' | 'admin-settings' | 'user-management' | 'audit-trail';
+export type ModuleKey = 'product-recon' | 'job-archives' | 'case-manager' | 'admin-settings' | 'user-management' | 'audit-trail';
 
 export type AuditCategory =
   | 'User & IAM'
@@ -165,4 +165,59 @@ export interface ReconJob {
   createdAt: string;
   matchedData: ReconRecord[];
   mismatchedData: ReconRecord[];
+}
+
+export type ExceptionCaseStatus =
+  | 'RET Pending'
+  | 'RET Raised'
+  | 'TCC Pending'
+  | 'TCC Raised'
+  | 'Credit Adj Pending'
+  | 'Credit Adj Raised'
+  | 'MW Update Pending'
+  | 'MW Updated'
+  | 'Wallet Pending'
+  | 'Wallet Updated'
+  | 'Recheck Pending'
+  | 'Verified'
+  | 'Manual Review'
+  | 'Action Completed'
+  | 'Closed';
+export type ExceptionCasePriority = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export interface CaseNote {
+  id: string;
+  author: string;
+  role: UserRole | 'System';
+  timestamp: string;
+  text: string;
+  otpVerified?: boolean;
+  otpRef?: string;
+}
+
+export interface ExceptionCase {
+  caseId: string;
+  jobId: string;
+  subProductName: string;
+  categoryName: string;
+  businessDate: string;
+  cycle: string;
+  txnId: string;
+  rrn: string;
+  agentId: string;
+  amount: number;
+  channel: string;
+  txnTimestamp: string;
+  npciStatus: string;
+  switchStatus: string;
+  middlewareStatus: string;
+  walletStatus: string;
+  exceptionCode: string;
+  recommendedAction: string;
+  status: ExceptionCaseStatus;
+  priority: ExceptionCasePriority;
+  lastActionBy: string;
+  slaDue: string;
+  updatedAt: string;
+  notes: CaseNote[];
 }

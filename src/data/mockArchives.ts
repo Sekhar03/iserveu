@@ -13,7 +13,7 @@ archive3.job.id = 'RECON-20260727-003';
 const archive4 = generateReconDataset('dynamicupi', 'Dynamic UPI', 'UPI', '2026-07-26', 'All Cycles (Daily Consolidated)', 38500);
 archive4.job.id = 'RECON-20260726-012';
 
-const archive5 = generateReconDataset('airteldmt', 'Airtel DMT', 'DMT', '2026-07-25', 'Cycle 3 (06:00 - 09:00 Window)', 17800);
+const archive5 = generateReconDataset('nsdldmt', 'NSDL DMT', 'DMT', '2026-07-25', 'Cycle 3 (06:00 - 09:00 Window)', 15400);
 archive5.job.id = 'RECON-20260725-008';
 
 const archive6 = generateReconDataset('bbpsbou', 'Bharat Connect BOU', 'BHARAT CONNECT', '2026-07-25', 'All Cycles (Daily Consolidated)', 11200);

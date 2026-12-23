@@ -1,8 +1,7 @@
 ﻿import React, { useState, useMemo } from 'react';
 import {
-  ClipboardList, Search, Download, AlertTriangle,
-  CheckCircle2, User, ChevronRight,
-  X, Copy, FilePlus2, Lock, Layers
+  Search, Download, CheckCircle2, ChevronRight,
+  X, Copy, FilePlus2
 } from 'lucide-react';
 import { AuditLogEntry, AuditCategory, AuditSeverity, UserSession } from '../types';
 
@@ -65,18 +64,6 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ logs, onAddAuditLog, use
       return matchesSearch && matchesCat && matchesSev && matchesRole;
     });
   }, [logs, searchQuery, selectedCategory, selectedSeverity, selectedRole]);
-
-  const totalEvents = logs.length;
-  const securityEvents = logs.filter(
-    (l) => l.module === 'User & IAM' || l.module === 'Privilege & Security'
-  ).length;
-  const reconEvents = logs.filter(
-    (l) => l.module === 'Reconciliation Engine' || l.module === 'Discrepancy Handling'
-  ).length;
-  const warningEvents = logs.filter(
-    (l) => l.severity === 'WARNING' || l.severity === 'CRITICAL' || l.status === 'FLAGGED'
-  ).length;
-  const uniqueActors = new Set(logs.map((l) => l.actor.email)).size;
 
   const handleExportCSV = () => {
     const headers = [
@@ -209,49 +196,6 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({ logs, onAddAuditLog, use
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Total Events</span>
-            <ClipboardList className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{totalEvents}</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Security & IAM</span>
-            <Lock className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{securityEvents}</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Reconciliation</span>
-            <Layers className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{reconEvents}</p>
-        </div>
-
-        <div className="hig-card p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Flagged</span>
-            <AlertTriangle className="w-4 h-4 text-[#d97706]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#d97706] tracking-[-0.025em] mt-1 tabular-nums">{warningEvents}</p>
-        </div>
-
-        <div className="hig-card p-4 col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-[12px] text-[#475569]">
-            <span>Actors</span>
-            <User className="w-4 h-4 text-[#64748b]" />
-          </div>
-          <p className="text-[26px] font-semibold text-[#1b2a3e] tracking-[-0.025em] mt-1 tabular-nums">{uniqueActors}</p>
-        </div>
-      </div>
 
       {/* Filters + Table */}
       <div className="hig-card overflow-hidden">

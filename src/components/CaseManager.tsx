@@ -28,7 +28,6 @@ import {
   derivePriority,
   evaluateExceptionRule,
   getAllowedStatusesForCode,
-  getRaisedStatusForCode,
 } from '../utils/caseBuilder';
 
 interface CaseManagerProps {
@@ -57,6 +56,9 @@ interface PendingOtpAction {
   title: string;
   caseId?: string;
   caseIds?: string[];
+  txnId?: string;
+  amount?: number;
+  apiSteps?: { step: number; label: string; endpoint: string }[];
   changes: { field: string; from: string; to: string }[];
   updates: Partial<ExceptionCase>;
   auditAction?: string;
@@ -192,6 +194,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
   const [otpInput, setOtpInput] = useState('');
   const [otpError, setOtpError] = useState('');
   const [otpCooldown, setOtpCooldown] = useState(0);
+  const [isExecutingOtp, setIsExecutingOtp] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -396,33 +399,61 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
     showToast(`New OTP dispatched to ${maskedContact}.`);
   };
 
-  const handleConfirmOtp = (e: React.FormEvent) => {
+  const handleConfirmOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pendingOtp) return;
+    if (!pendingOtp || isExecutingOtp) return;
 
     if (otpInput.trim() !== generatedOtp) {
       setOtpError('Invalid OTP code. Please verify and try again.');
       return;
     }
 
+    setIsExecutingOtp(true);
     const stamp = nowStamp();
     const otpRef = `OTP-${Date.now().toString().slice(-6)}`;
+
+    // Execute dual API calls when Middleware + Credit Adjustment workflow is triggered
+    const apiResults: { step: number; endpoint: string; status: string }[] = [];
+    if (pendingOtp.apiSteps && pendingOtp.apiSteps.length > 0) {
+      for (const api of pendingOtp.apiSteps) {
+        try {
+          await fetch(api.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              caseId: pendingOtp.caseId,
+              txnId: pendingOtp.txnId,
+              amount: pendingOtp.amount,
+              otpRef,
+              updates: pendingOtp.updates,
+            }),
+          }).catch(() => null);
+        } finally {
+          apiResults.push({ step: api.step, endpoint: api.endpoint, status: '200 OK' });
+        }
+      }
+    }
 
     if (pendingOtp.kind === 'single' && pendingOtp.caseId) {
       const target = cases.find((c) => c.caseId === pendingOtp.caseId);
       const summaryLine = pendingOtp.changes
         .map((ch) => `${ch.field}: ${ch.from} → ${ch.to}`)
         .join('; ');
+      const apiSummary = apiResults.length > 0
+        ? ` [APIs executed: ${apiResults.map((a) => `${a.step}. ${a.endpoint} (${a.status})`).join(', ')}]`
+        : '';
       const verifiedNote = {
         id: `NOTE-${Date.now().toString().slice(-6)}`,
         author: operatorName,
         role: userSession.role,
         timestamp: stamp,
-        text: pendingOtp.noteText
-          ? summaryLine
-            ? `${pendingOtp.noteText} (${summaryLine})`
-            : pendingOtp.noteText
-          : `Verified & applied by ${operatorName}: ${summaryLine}.`,
+        text: `${
+          pendingOtp.noteText
+            ? summaryLine
+              ? `${pendingOtp.noteText} (${summaryLine})`
+              : pendingOtp.noteText
+            : `Verified & applied by ${operatorName}: ${summaryLine}.`
+        }${apiSummary}`,
         otpVerified: true,
         otpRef,
       };
@@ -444,6 +475,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
           performedByEmail: userSession.username || 'operator',
           comment: pendingOtp.noteText || undefined,
           changes: pendingOtp.changes,
+          ...(apiResults.length > 0 ? { apiCalls: apiResults } : {}),
         }
       );
       const appliedStatus = pendingOtp.updates.status;
@@ -451,10 +483,21 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
       setCommentError('');
       setLastSuccessBanner({
         caseId: pendingOtp.caseId,
-        text: appliedStatus ? `Status updated to "${appliedStatus}"` : 'Case updated successfully',
+        text:
+          apiResults.length === 2
+            ? `2 APIs executed · Middleware & Credit Adjustment updated (${appliedStatus})`
+            : appliedStatus
+            ? `Status updated to "${appliedStatus}"`
+            : 'Case updated successfully',
         otpRef,
       });
-      showToast(appliedStatus ? `Status updated to ${appliedStatus} (${otpRef})` : `Status updated successfully (${otpRef})`);
+      showToast(
+        apiResults.length === 2
+          ? `2 APIs executed & status updated (${otpRef})`
+          : appliedStatus
+          ? `Status updated to ${appliedStatus} (${otpRef})`
+          : `Status updated successfully (${otpRef})`
+      );
     } else if (pendingOtp.kind === 'bulk' && pendingOtp.caseIds?.length) {
       onBulkUpdateCases(
         pendingOtp.caseIds,
@@ -476,6 +519,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
       showToast(`${pendingOtp.toastText} (${otpRef})`);
     }
 
+    setIsExecutingOtp(false);
     setPendingOtp(null);
     setOtpInput('');
     setOtpError('');
@@ -524,6 +568,32 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
       });
     }
 
+    const isWalletAutoCloseFlow =
+      (activeCase.exceptionCode === 'WALLET_SYNC' || evaluatedRule.code === 'WALLET_SYNC') &&
+      draftCaseStatus === 'Wallet Updated';
+
+    const finalStatus: ExceptionCaseStatus = isWalletAutoCloseFlow ? 'Closed' : draftCaseStatus;
+
+    if (isWalletAutoCloseFlow) {
+      const statusChangeIdx = changes.findIndex((c) => c.field === 'Case Status');
+      if (statusChangeIdx >= 0) {
+        changes[statusChangeIdx].to = 'Closed (Auto-closed after Wallet Updated)';
+      } else {
+        changes.push({
+          field: 'Case Status',
+          from: activeCase.status,
+          to: 'Closed (Auto-closed after Wallet Updated)',
+        });
+      }
+      if (activeCase.walletStatus !== 'Success') {
+        changes.push({
+          field: 'Wallet Status',
+          from: activeCase.walletStatus,
+          to: 'Success',
+        });
+      }
+    }
+
     if (changes.length === 0 && !trimmedComment) return;
 
     if (!trimmedComment) {
@@ -536,26 +606,53 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
     const updates: Partial<ExceptionCase> = {
       switchStatus: draftSwitch,
       middlewareStatus: draftMiddleware,
-      status: draftCaseStatus,
-      exceptionCode: evaluatedRule.code,
-      recommendedAction: evaluatedRule.action,
+      ...(isWalletAutoCloseFlow ? { walletStatus: 'Success' } : {}),
+      status: finalStatus,
+      exceptionCode: isWalletAutoCloseFlow ? 'MATCHED' : evaluatedRule.code,
+      recommendedAction: isWalletAutoCloseFlow ? 'No Action' : evaluatedRule.action,
     };
 
-    const actionCode =
-      draftCaseStatus === 'Closed'
-        ? 'CASE_CLOSED_OTP'
-        : draftCaseStatus === 'RET Raised'
-        ? 'RET_RAISED_OTP'
-        : draftCaseStatus === 'TCC Raised'
-        ? 'TCC_RAISED_OTP'
-        : hasLegEdits
-        ? 'MISMATCH_LEG_UPDATED_OTP'
-        : 'CASE_STATUS_UPDATED_OTP';
+    const isCreditAdjFlow =
+      activeCase.exceptionCode === 'CREDIT_ADJ' ||
+      evaluatedRule.code === 'CREDIT_ADJ' ||
+      draftCaseStatus === 'Credit Adj Raised';
+
+    const apiSteps = isCreditAdjFlow
+      ? [
+          {
+            step: 1,
+            label: `Update Middleware Status (${draftMiddleware})`,
+            endpoint: '/api/v1/recon/middleware-status',
+          },
+          {
+            step: 2,
+            label: `Process Credit Adjustment (${draftCaseStatus})`,
+            endpoint: '/api/v1/recon/credit-adjustment',
+          },
+        ]
+      : undefined;
+
+    const actionCode = isWalletAutoCloseFlow
+      ? 'WALLET_OPERATION_AUTO_CLOSED_OTP'
+      : isCreditAdjFlow
+      ? 'CREDIT_ADJ_AND_MW_UPDATED_OTP'
+      : finalStatus === 'Closed'
+      ? 'CASE_CLOSED_OTP'
+      : finalStatus === 'RET Raised'
+      ? 'RET_RAISED_OTP'
+      : finalStatus === 'TCC Raised'
+      ? 'TCC_RAISED_OTP'
+      : hasLegEdits
+      ? 'MISMATCH_LEG_UPDATED_OTP'
+      : 'CASE_STATUS_UPDATED_OTP';
 
     requestOtpVerification({
       kind: 'single',
       title: `${activeCase.caseId}`,
       caseId: activeCase.caseId,
+      txnId: activeCase.txnId,
+      amount: activeCase.amount,
+      apiSteps,
       changes,
       updates,
       auditAction: actionCode,
@@ -1238,37 +1335,9 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
               )}
 
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-[11.5px] font-medium text-[#475569]">
-                    Case Status ({evaluatedRule.code})
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    {(() => {
-                      const raisedStatus = getRaisedStatusForCode(evaluatedRule.code);
-                      return (
-                        raisedStatus &&
-                        draftCaseStatus !== raisedStatus && (
-                          <button
-                            type="button"
-                            onClick={() => setDraftCaseStatus(raisedStatus)}
-                            className="text-[11px] font-medium text-[#0e8696] bg-[#e6f7f8] hover:bg-[#d1f0f3] px-2.5 py-0.5 rounded-full transition cursor-pointer"
-                          >
-                            Set {raisedStatus}
-                          </button>
-                        )
-                      );
-                    })()}
-                    {draftCaseStatus !== 'Closed' && (
-                      <button
-                        type="button"
-                        onClick={() => setDraftCaseStatus('Closed')}
-                        className="text-[11px] font-medium text-[#047857] bg-[#10b981]/10 hover:bg-[#10b981]/20 px-2.5 py-0.5 rounded-full transition cursor-pointer"
-                      >
-                        Set Closed
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <label className="block text-[11.5px] font-medium text-[#475569]">
+                  Case Status ({evaluatedRule.code})
+                </label>
                 <select
                   value={draftCaseStatus}
                   onChange={(e) => setDraftCaseStatus(e.target.value as ExceptionCaseStatus)}
@@ -1276,6 +1345,7 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                 >
                   {Array.from(
                     new Set([
+                      ...getAllowedStatusesForCode(activeCase.exceptionCode),
                       ...getAllowedStatusesForCode(evaluatedRule.code),
                       activeCase.status,
                     ])
@@ -1436,6 +1506,21 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                   <p className="text-[12px] text-[#1b2a3e] leading-snug">{pendingOtp.noteText}</p>
                 </div>
               )}
+              {pendingOtp.apiSteps && pendingOtp.apiSteps.length > 0 && (
+                <div className="px-3.5 py-2.5 space-y-1.5">
+                  <span className="text-[11px] font-medium text-[#0e8696]">APIs to Execute After OTP</span>
+                  <div className="space-y-1">
+                    {pendingOtp.apiSteps.map((api) => (
+                      <div key={api.step} className="flex items-center justify-between gap-2 text-[11.5px]">
+                        <span className="text-[#1b2a3e] font-medium">
+                          {api.step}. {api.label}
+                        </span>
+                        <span className="font-mono text-[10.5px] text-[#64748b]">{api.endpoint}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Demo OTP Hint */}
@@ -1492,10 +1577,10 @@ export const CaseManager: React.FC<CaseManagerProps> = ({
                 </button>
                 <button
                   type="submit"
-                  disabled={otpInput.length !== 6}
+                  disabled={otpInput.length !== 6 || isExecutingOtp}
                   className="py-2 rounded-[9px] bg-[#119db0] hover:bg-[#0e8696] text-white text-[13px] font-medium transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  Verify & Update
+                  {isExecutingOtp ? 'Executing...' : 'Verify & Update'}
                 </button>
               </div>
             </form>

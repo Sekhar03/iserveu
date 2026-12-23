@@ -73,17 +73,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     ]
   },
   {
-    id: 'finoaeps',
-    categoryId: 'aeps',
-    name: 'Fino AEPS',
-    requiredFiles: [
-      { id: 'fino_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 12300 },
-      { id: 'fino_gw', name: 'Fino Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 12300 },
-      { id: 'fino_wallet', name: 'Fino Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 12300 },
-      { id: 'fino_switch', name: 'Fino Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 12300 }
-    ]
-  },
-  {
     id: 'nsdlaeps',
     categoryId: 'aeps',
     name: 'NSDL AEPS',
@@ -92,39 +81,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'nsdl_mw', name: 'NSDL Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 },
       { id: 'nsdl_wallet', name: 'NSDL Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 },
       { id: 'nsdl_switch', name: 'NSDL Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 15800 }
-    ]
-  },
-  {
-    id: 'ippbaeps',
-    categoryId: 'aeps',
-    name: 'IPPB AEPS',
-    requiredFiles: [
-      { id: 'ippb_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 9400 },
-      { id: 'ippb_mw', name: 'IPPB Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9400 },
-      { id: 'ippb_wallet', name: 'IPPB Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9400 },
-      { id: 'ippb_switch', name: 'IPPB Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9400 }
-    ]
-  },
-  {
-    id: 'ippbaeps_cd',
-    categoryId: 'aeps',
-    name: 'IPPB AEPS CD',
-    requiredFiles: [
-      { id: 'ippbcd_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 8200 },
-      { id: 'ippbcd_mw', name: 'IPPB Cash Deposit Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8200 },
-      { id: 'ippbcd_wallet', name: 'IPPB CD Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8200 },
-      { id: 'ippbcd_switch', name: 'IPPB CD Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8200 }
-    ]
-  },
-  {
-    id: 'ippbwallet',
-    categoryId: 'aeps',
-    name: 'IPPB Wallet',
-    requiredFiles: [
-      { id: 'ippbwal_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 10500 },
-      { id: 'ippbwal_mw', name: 'IPPB Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 10500 },
-      { id: 'ippbwal_ledger', name: 'IPPB Wallet Clearing Report', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 10500 },
-      { id: 'ippbwal_switch', name: 'IPPB Wallet Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 10500 }
     ]
   },
 
@@ -163,17 +119,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
     ]
   },
   {
-    id: 'equitasmatm',
-    categoryId: 'matm',
-    name: 'Equitas MATM',
-    requiredFiles: [
-      { id: 'eqmatm_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 6800 },
-      { id: 'eqmatm_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 6800 },
-      { id: 'eqmatm_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 6800 },
-      { id: 'eqmatm_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 6800 }
-    ]
-  },
-  {
     id: 'nsdlmatm',
     categoryId: 'matm',
     name: 'NSDL MATM',
@@ -184,18 +129,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'nsdlmatm_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9100 }
     ]
   },
-  {
-    id: 'ippbmatm',
-    categoryId: 'matm',
-    name: 'IPPB MATM',
-    requiredFiles: [
-      { id: 'ippbmatm_npci', name: 'NPCI Settlement File', type: 'counterparty', channel: 'NPCI Clearing Portal / Manual Upload', defaultRecordCount: 8300 },
-      { id: 'ippbmatm_mw', name: 'Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8300 },
-      { id: 'ippbmatm_wallet', name: 'Wallet Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8300 },
-      { id: 'ippbmatm_switch', name: 'Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 8300 }
-    ]
-  },
-
   // 3. IMPS
   {
     id: 'nsdlimps',
@@ -205,15 +138,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'nsdlimps_cbs', name: 'NSDL CBS Settlement File', type: 'counterparty', channel: 'Manual File Upload / NSDL SFTP', defaultRecordCount: 16500 },
       { id: 'nsdlimps_mw', name: 'IMPS Middleware Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 16500 },
       { id: 'nsdlimps_switch', name: 'IMPS Switch Journal', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 16500 }
-    ]
-  },
-  {
-    id: 'ippbimps',
-    categoryId: 'imps',
-    name: 'IPPB IMPS',
-    requiredFiles: [
-      { id: 'ippbimps_cbs', name: 'IPPB Settlement Report File', type: 'counterparty', channel: 'Manual File Upload / IPPB SFTP Node', defaultRecordCount: 13200 },
-      { id: 'ippbimps_mw', name: 'IPPB IMPS Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 13200 }
     ]
   },
 
@@ -319,26 +243,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
 
   // 7. DMT
   {
-    id: 'airteldmt',
-    categoryId: 'dmt',
-    name: 'Airtel DMT',
-    requiredFiles: [
-      { id: 'airtel_bank', name: 'Bank Report File', type: 'counterparty', channel: 'Airtel Bank SFTP / Manual Upload', defaultRecordCount: 17800 },
-      { id: 'airtel_mw', name: 'Middleware Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 17800 },
-      { id: 'airtel_wallet', name: 'Wallet Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 17800 }
-    ]
-  },
-  {
-    id: 'finodmt',
-    categoryId: 'dmt',
-    name: 'Fino DMT',
-    requiredFiles: [
-      { id: 'finodmt_cbs', name: 'Bank Report File', type: 'counterparty', channel: 'Fino SFTP Portal / Manual Upload', defaultRecordCount: 13900 },
-      { id: 'finodmt_mw', name: 'Middleware Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 13900 },
-      { id: 'finodmt_wallet', name: 'Wallet Report File', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 13900 }
-    ]
-  },
-  {
     id: 'nsdldmt',
     categoryId: 'dmt',
     name: 'NSDL DMT',
@@ -392,25 +296,6 @@ export const SUB_PRODUCTS: SubProduct[] = [
       { id: 'nsdlco_switch', name: 'NSDL Switch Journal', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 11800 }
     ]
   },
-  {
-    id: 'axiscashoutpayout',
-    categoryId: 'cashout',
-    name: 'Axis Cashout & Payout Recon',
-    requiredFiles: [
-      { id: 'axisco_bank', name: 'Axis Nodal Bank Statement File', type: 'counterparty', channel: 'Axis Direct SFTP / Manual Upload', defaultRecordCount: 13200 },
-      { id: 'axisco_mw', name: 'Axis Payout Engine Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 13200 }
-    ]
-  },
-  {
-    id: 'ippbcashout',
-    categoryId: 'cashout',
-    name: 'IPPB Cashout',
-    requiredFiles: [
-      { id: 'ippbco_cbs', name: 'IPPB Nodal Bank Clearing Report File', type: 'counterparty', channel: 'IPPB SFTP Node / Manual Upload', defaultRecordCount: 9900 },
-      { id: 'ippbco_mw', name: 'IPPB Cashout Switch Log', type: 'internal', channel: 'GCP Bucket', defaultRecordCount: 9900 }
-    ]
-  },
-
   // 10. PREPAID CARD (2 Sub-Products: TA & TRANSCORP, 4 required files: 86 NPCI File, Switch File, Middleware File, Wallet File)
   {
     id: 'prepaidcard_ta',

@@ -36,8 +36,8 @@ export const EXCEPTION_RULES: ExceptionRuleDefinition[] = [
     wallet: 'N/A',
     code: 'CREDIT_ADJ',
     defaultStatus: 'Credit Adj Pending',
-    action: 'Raise credit adjustment',
-    resolutionHint: 'Update Middleware to Success or raise credit adjustment.',
+    action: 'Set Middleware Status to Success & Raise Credit Adjustment',
+    resolutionHint: 'Step 1: Set Middleware Status to Success. Step 2: Set Case Status to Credit Adj Raised (executes 2 APIs after OTP).',
   },
   {
     npci: 'Success',
@@ -135,7 +135,7 @@ export function getAllowedStatusesForCode(code: string): ExceptionCaseStatus[] {
     case 'MW_SYNC':
       return ['MW Update Pending', 'MW Updated', 'Closed'];
     case 'WALLET_SYNC':
-      return ['Wallet Pending', 'Wallet Updated', 'Closed'];
+      return ['Wallet Pending', 'Wallet Updated'];
     case 'RECHECK_ONLY':
       return ['Recheck Pending', 'Verified', 'Closed'];
     case 'MATCHED':
